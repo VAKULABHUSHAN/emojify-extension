@@ -26,6 +26,20 @@
       <div class="header-actions">
         <button
           type="button"
+          class="new-combo-btn"
+          id="create-combo-btn"
+          aria-label="Create custom combo"
+          title="Create custom combo"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span>New</span>
+        </button>
+
+        <button
+          type="button"
           class="icon-btn"
           id="favorites-shortcut"
           aria-label="Favorites"
@@ -61,6 +75,9 @@
         </button>
         <button type="button" class="view-tab" data-view="recent" role="tab" aria-selected="false">
           Recent <span class="tab-badge" id="recent-count" hidden>0</span>
+        </button>
+        <button type="button" class="view-tab" data-view="custom" role="tab" aria-selected="false">
+          My Combos <span class="tab-badge" id="custom-count" hidden>0</span>
         </button>
       </div>
 
@@ -122,8 +139,89 @@
           Search in All categories
         </button>
         <div class="empty-suggestions" id="empty-suggestions" hidden></div>
+        <button type="button" class="empty-create-btn" id="empty-create-btn" hidden>
+          + Create Custom Combo
+        </button>
       </div>
     </main>
+
+    <section class="combo-modal" id="combo-modal" role="dialog" aria-modal="true" aria-labelledby="combo-modal-title" hidden>
+      <header class="modal-header">
+        <h2 class="modal-title" id="combo-modal-title">Create Combo</h2>
+        <button type="button" class="icon-btn" id="combo-modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="builder-box">
+          <div class="builder-header">
+            <span class="builder-label">Sequence</span>
+            <div class="builder-tools">
+              <button type="button" class="mini-tool-btn" id="builder-move-left" title="Move selected emoji left" disabled>←</button>
+              <button type="button" class="mini-tool-btn" id="builder-move-right" title="Move selected emoji right" disabled>→</button>
+              <button type="button" class="mini-tool-btn" id="builder-clear-seq" title="Clear sequence" disabled>Clear</button>
+            </div>
+          </div>
+          <div class="builder-preview" id="builder-preview">Pick emojis below...</div>
+          <div class="builder-tokens" id="builder-tokens"></div>
+        </div>
+
+        <div class="form-fields">
+          <input
+            type="text"
+            id="combo-title-input"
+            class="modal-input"
+            placeholder="Title (e.g. Late night coding)"
+            maxlength="48"
+            autocomplete="off"
+          />
+          <input
+            type="text"
+            id="combo-desc-input"
+            class="modal-input"
+            placeholder="Description / meaning..."
+            maxlength="120"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="picker-box">
+          <div class="picker-top-row">
+            <input
+              type="text"
+              id="emoji-search-input"
+              class="picker-search"
+              placeholder="Search emojis..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div class="skin-tone-bar" id="skin-tone-bar" role="group" aria-label="Skin tone">
+              <button type="button" class="tone-dot is-active" data-tone="" title="Default tone">🟡</button>
+              <button type="button" class="tone-dot" data-tone="🏻" title="Light skin tone">🏻 </button>
+              <button type="button" class="tone-dot" data-tone="🏼" title="Medium-light skin tone">🏼</button>
+              <button type="button" class="tone-dot" data-tone="🏽" title="Medium skin tone">🏽</button>
+              <button type="button" class="tone-dot" data-tone="🏾" title="Medium-dark skin tone">🏾</button>
+              <button type="button" class="tone-dot" data-tone="🏿" title="Dark skin tone">🏿</button>
+            </div>
+          </div>
+
+          <div class="picker-cats" id="picker-cats" role="tablist"></div>
+          <div class="picker-grid" id="picker-grid"></div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="modal-error" id="combo-modal-error" hidden></span>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="combo-modal-cancel">Cancel</button>
+          <button type="button" class="btn-primary" id="combo-modal-save">Save Combo</button>
+        </div>
+      </footer>
+    </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>

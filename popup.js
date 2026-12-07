@@ -100,9 +100,25 @@ const INSERT_ICON_SVG = `
   </svg>
 `;
 
+const EDIT_ICON_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+  </svg>
+`;
+
+const DELETE_ICON_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 6h18" />
+    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+  </svg>
+`;
+
 const state = {
   categories: [],
   combinations: [],
+  customCombos: [],
+  emojiPickerData: [],
   combinationById: new Map(),
   searchIndex: new Map(),
   activeView: "all",
@@ -111,6 +127,15 @@ const state = {
   favorites: [],
   favoriteSet: new Set(),
   recent: []
+};
+
+const builderState = {
+  editingId: null,
+  tokens: [],
+  selectedIndex: -1,
+  pickerCategory: "Smileys",
+  pickerQuery: "",
+  skinTone: ""
 };
 
 let toastTimer = null;
@@ -300,6 +325,7 @@ function showToast(message) {
 function syncNavigationUI() {
   const favBadge = document.getElementById("favorites-count");
   const recentBadge = document.getElementById("recent-count");
+  const customBadge = document.getElementById("custom-count");
   const favShortcut = document.getElementById("favorites-shortcut");
   const viewTabs = document.querySelectorAll("#view-tabs .view-tab");
 
@@ -311,6 +337,11 @@ function syncNavigationUI() {
   if (recentBadge) {
     recentBadge.textContent = String(state.recent.length);
     recentBadge.hidden = state.recent.length === 0;
+  }
+
+  if (customBadge) {
+    customBadge.textContent = String(state.customCombos.length);
+    customBadge.hidden = state.customCombos.length === 0;
   }
 
   if (favShortcut) {
@@ -744,18 +775,21 @@ function getFilteredCombinations(
   combinationById,
   searchIndex
 ) {
-  let sourceList = combinations;
+  let sourceList = [...state.combinations, ...state.customCombos];
 
   if (activeView === "favorites") {
-    sourceList = combinations.filter((item) => favoriteSet.has(item.id));
+    sourceList = sourceList.filter((item) => favoriteSet.has(item.id));
   } else if (activeView === "recent") {
     sourceList = recentList
       .map((entry) => combinationById.get(entry.id))
       .filter(Boolean);
+  } else if (activeView === "custom") {
+    sourceList = state.customCombos;
   }
 
   const categoryFiltered = sourceList.filter(
     (item) =>
+      activeView === "custom" ||
       activeCategory === "All" ||
       (activeCategory === "Trending" && item.trending === true) ||
       item.category === activeCategory
@@ -924,12 +958,54 @@ function createCombinationCard(item, highlightTerms = []) {
   emojis.className = "card-emojis";
   emojis.textContent = item.emojis;
 
+  content.appendChild(emojis);
+
+  if (item.title) {
+    const titleEl = document.createElement("p");
+    titleEl.className = "card-title";
+    renderHighlightedText(titleEl, item.title, highlightTerms);
+    content.appendChild(titleEl);
+  }
+
   const meaning = document.createElement("p");
   meaning.className = "card-meaning";
   renderHighlightedText(meaning, item.meaning, highlightTerms);
 
-  content.appendChild(emojis);
   content.appendChild(meaning);
+
+  let deleteConfirmEl = null;
+  if (item.isCustom) {
+    deleteConfirmEl = document.createElement("div");
+    deleteConfirmEl.className = "card-delete-confirm";
+    deleteConfirmEl.hidden = true;
+
+    const confirmLabel = document.createElement("span");
+    confirmLabel.className = "confirm-label";
+    confirmLabel.textContent = "Delete combo?";
+
+    const confirmDelBtn = document.createElement("button");
+    confirmDelBtn.type = "button";
+    confirmDelBtn.className = "confirm-btn is-danger";
+    confirmDelBtn.textContent = "Delete";
+    confirmDelBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      deleteCustomCombo(item.id);
+    });
+
+    const cancelDelBtn = document.createElement("button");
+    cancelDelBtn.type = "button";
+    cancelDelBtn.className = "confirm-btn";
+    cancelDelBtn.textContent = "Cancel";
+    cancelDelBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      deleteConfirmEl.hidden = true;
+    });
+
+    deleteConfirmEl.appendChild(confirmLabel);
+    deleteConfirmEl.appendChild(confirmDelBtn);
+    deleteConfirmEl.appendChild(cancelDelBtn);
+    content.appendChild(deleteConfirmEl);
+  }
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
@@ -996,6 +1072,35 @@ function createCombinationCard(item, highlightTerms = []) {
   actions.appendChild(copyBtn);
   actions.appendChild(insertBtn);
 
+  if (item.isCustom) {
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "edit-btn";
+    editBtn.setAttribute("aria-label", `Edit ${item.title || item.meaning}`);
+    editBtn.title = "Edit combo";
+    editBtn.innerHTML = EDIT_ICON_SVG;
+    editBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openComboModal(item);
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "delete-btn";
+    deleteBtn.setAttribute("aria-label", `Delete ${item.title || item.meaning}`);
+    deleteBtn.title = "Delete combo";
+    deleteBtn.innerHTML = DELETE_ICON_SVG;
+    deleteBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (deleteConfirmEl) {
+        deleteConfirmEl.hidden = !deleteConfirmEl.hidden;
+      }
+    });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+  }
+
   card.appendChild(content);
   card.appendChild(actions);
 
@@ -1051,6 +1156,7 @@ function renderCombinations(results) {
   const emptyCopyEl = document.getElementById("empty-copy");
   const resetBtn = document.getElementById("empty-reset-btn");
   const suggestionsEl = document.getElementById("empty-suggestions");
+  const emptyCreateBtn = document.getElementById("empty-create-btn");
   const countEl = document.getElementById("results-count");
 
   if (!gridEl || !emptyEl || !countEl) {
@@ -1069,15 +1175,24 @@ function renderCombinations(results) {
       if (emptyCopyEl) emptyCopyEl.textContent = "Tap the heart on any expression to save it here.";
       if (resetBtn) resetBtn.hidden = true;
       if (suggestionsEl) suggestionsEl.hidden = true;
+      if (emptyCreateBtn) emptyCreateBtn.hidden = true;
     } else if (state.activeView === "recent" && state.recent.length === 0) {
       if (emptyTitleEl) emptyTitleEl.textContent = "No recently used combinations yet";
       if (emptyCopyEl) emptyCopyEl.textContent = "Copy or insert any expression and your latest 50 will appear here.";
       if (resetBtn) resetBtn.hidden = true;
       if (suggestionsEl) suggestionsEl.hidden = true;
+      if (emptyCreateBtn) emptyCreateBtn.hidden = true;
+    } else if (state.activeView === "custom" && state.customCombos.length === 0) {
+      if (emptyTitleEl) emptyTitleEl.textContent = "No custom combos yet";
+      if (emptyCopyEl) emptyCopyEl.textContent = "Build your own emoji combinations with the emoji picker.";
+      if (resetBtn) resetBtn.hidden = true;
+      if (suggestionsEl) suggestionsEl.hidden = true;
+      if (emptyCreateBtn) emptyCreateBtn.hidden = false;
     } else {
       if (emptyTitleEl) emptyTitleEl.textContent = "No matching expressions";
       if (emptyCopyEl) emptyCopyEl.textContent = "Try another keyword, switch category, or pick a suggestion:";
       if (resetBtn) resetBtn.hidden = state.activeCategory === "All";
+      if (emptyCreateBtn) emptyCreateBtn.hidden = true;
       renderEmptySuggestions(suggestionsEl);
     }
     return;
@@ -1223,25 +1338,445 @@ function bindEvents() {
       showToast("Settings coming soon");
     });
   }
+
+  const createBtn = document.getElementById("create-combo-btn");
+  const emptyCreateBtn = document.getElementById("empty-create-btn");
+  const modalCloseBtn = document.getElementById("combo-modal-close");
+  const modalCancelBtn = document.getElementById("combo-modal-cancel");
+  const modalSaveBtn = document.getElementById("combo-modal-save");
+  const emojiSearchInput = document.getElementById("emoji-search-input");
+  const moveLeftBtn = document.getElementById("builder-move-left");
+  const moveRightBtn = document.getElementById("builder-move-right");
+  const clearSeqBtn = document.getElementById("builder-clear-seq");
+  const toneButtons = document.querySelectorAll("#skin-tone-bar .tone-dot");
+
+  if (createBtn) {
+    createBtn.addEventListener("click", () => openComboModal(null));
+  }
+  if (emptyCreateBtn) {
+    emptyCreateBtn.addEventListener("click", () => openComboModal(null));
+  }
+  if (modalCloseBtn) {
+    modalCloseBtn.addEventListener("click", closeComboModal);
+  }
+  if (modalCancelBtn) {
+    modalCancelBtn.addEventListener("click", closeComboModal);
+  }
+  if (modalSaveBtn) {
+    modalSaveBtn.addEventListener("click", saveComboFromModal);
+  }
+  if (emojiSearchInput) {
+    emojiSearchInput.addEventListener("input", () => {
+      builderState.pickerQuery = emojiSearchInput.value;
+      renderEmojiPickerGrid();
+    });
+  }
+  if (moveLeftBtn) {
+    moveLeftBtn.addEventListener("click", () => moveSelectedToken(-1));
+  }
+  if (moveRightBtn) {
+    moveRightBtn.addEventListener("click", () => moveSelectedToken(1));
+  }
+  if (clearSeqBtn) {
+    clearSeqBtn.addEventListener("click", () => {
+      builderState.tokens = [];
+      builderState.selectedIndex = -1;
+      renderBuilderSequence();
+    });
+  }
+  toneButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      builderState.skinTone = btn.dataset.tone || "";
+      toneButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderEmojiPickerGrid();
+    });
+  });
 }
 
 /**
- * Initialize popup data, persisted Favorites/Recent state, and UI.
+ * Apply Fitzpatrick skin-tone modifier to compatible Unicode emoji sequences.
+ */
+function applySkinTone(emojiChar, tone, supportsTone) {
+  if (!tone || !supportsTone) {
+    return emojiChar;
+  }
+  if (emojiChar.includes("\u200D")) {
+    const parts = emojiChar.split("\u200D");
+    const base = parts[0].replace(/\uFE0F/g, "");
+    return [base + tone, ...parts.slice(1)].join("\u200D");
+  }
+  return `${emojiChar.replace(/\uFE0F/g, "")}${tone}`;
+}
+
+/**
+ * Split an emoji string into grapheme clusters for editing.
+ */
+function splitEmojiGraphemes(text) {
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+    return Array.from(segmenter.segment(text), (s) => s.segment).filter(
+      (g) => g.trim().length > 0
+    );
+  }
+  return Array.from(text).filter((g) => g.trim().length > 0);
+}
+
+/**
+ * Normalize persisted custom combos into clean objects.
+ */
+function normalizeCustomCombos(raw) {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const seen = new Set();
+  const list = [];
+  raw.forEach((item) => {
+    if (
+      item &&
+      typeof item.id === "string" &&
+      item.id.length > 0 &&
+      typeof item.emojis === "string" &&
+      item.emojis.length > 0 &&
+      !seen.has(item.id)
+    ) {
+      seen.add(item.id);
+      list.push({
+        id: item.id,
+        emojis: item.emojis,
+        title: typeof item.title === "string" ? item.title : "",
+        meaning: typeof item.meaning === "string" ? item.meaning : "",
+        category: "My Combos",
+        keywords: Array.isArray(item.keywords) ? item.keywords : [],
+        isCustom: true,
+        createdAt: item.createdAt || Date.now(),
+        updatedAt: item.updatedAt || Date.now()
+      });
+    }
+  });
+  return list;
+}
+
+/**
+ * Rebuild combined ID lookup and search index across built-in and custom combos.
+ */
+function rebuildCombinedLookup() {
+  const all = [...state.combinations, ...state.customCombos];
+  state.combinationById = new Map(all.map((item) => [item.id, item]));
+  state.searchIndex = buildSearchIndex(all);
+}
+
+/**
+ * Open the Create/Edit Combo modal.
+ */
+function openComboModal(existingCombo) {
+  const modal = document.getElementById("combo-modal");
+  const modalTitle = document.getElementById("combo-modal-title");
+  const titleInput = document.getElementById("combo-title-input");
+  const descInput = document.getElementById("combo-desc-input");
+  const emojiSearchInput = document.getElementById("emoji-search-input");
+  const errorEl = document.getElementById("combo-modal-error");
+
+  if (!modal) {
+    return;
+  }
+
+  builderState.editingId = existingCombo ? existingCombo.id : null;
+  builderState.tokens = existingCombo ? splitEmojiGraphemes(existingCombo.emojis) : [];
+  builderState.selectedIndex = builderState.tokens.length > 0 ? builderState.tokens.length - 1 : -1;
+  builderState.pickerQuery = "";
+  if (!builderState.pickerCategory && state.emojiPickerData.length > 0) {
+    builderState.pickerCategory = state.emojiPickerData[0].category;
+  }
+
+  if (modalTitle) {
+    modalTitle.textContent = existingCombo ? "Edit Combo" : "Create Combo";
+  }
+  if (titleInput) {
+    titleInput.value = existingCombo ? existingCombo.title || "" : "";
+  }
+  if (descInput) {
+    descInput.value = existingCombo ? existingCombo.meaning || "" : "";
+  }
+  if (emojiSearchInput) {
+    emojiSearchInput.value = "";
+  }
+  if (errorEl) {
+    errorEl.hidden = true;
+  }
+
+  renderBuilderSequence();
+  renderEmojiPickerCategories();
+  renderEmojiPickerGrid();
+  modal.hidden = false;
+}
+
+/**
+ * Close the Create/Edit Combo modal.
+ */
+function closeComboModal() {
+  const modal = document.getElementById("combo-modal");
+  if (modal) {
+    modal.hidden = true;
+  }
+}
+
+/**
+ * Render the live emoji sequence preview and interactive removable/reorderable tokens.
+ */
+function renderBuilderSequence() {
+  const previewEl = document.getElementById("builder-preview");
+  const tokensEl = document.getElementById("builder-tokens");
+  const moveLeftBtn = document.getElementById("builder-move-left");
+  const moveRightBtn = document.getElementById("builder-move-right");
+  const clearBtn = document.getElementById("builder-clear-seq");
+
+  if (!previewEl || !tokensEl) {
+    return;
+  }
+
+  const combined = builderState.tokens.join("");
+  if (combined.length === 0) {
+    previewEl.textContent = "Pick emojis below to build your combo...";
+    previewEl.classList.add("is-placeholder");
+  } else {
+    previewEl.textContent = combined;
+    previewEl.classList.remove("is-placeholder");
+  }
+
+  tokensEl.innerHTML = "";
+  const fragment = document.createDocumentFragment();
+
+  builderState.tokens.forEach((emojiChar, idx) => {
+    const token = document.createElement("span");
+    token.className = "builder-token";
+    if (idx === builderState.selectedIndex) {
+      token.classList.add("is-selected");
+    }
+    token.textContent = emojiChar;
+    token.title = "Click to select for reordering";
+    token.addEventListener("click", () => {
+      builderState.selectedIndex = idx;
+      renderBuilderSequence();
+    });
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "token-remove";
+    removeBtn.setAttribute("aria-label", `Remove ${emojiChar}`);
+    removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      builderState.tokens.splice(idx, 1);
+      if (builderState.selectedIndex >= builderState.tokens.length) {
+        builderState.selectedIndex = builderState.tokens.length - 1;
+      }
+      renderBuilderSequence();
+    });
+
+    token.appendChild(removeBtn);
+    fragment.appendChild(token);
+  });
+
+  tokensEl.appendChild(fragment);
+
+  const hasTokens = builderState.tokens.length > 0;
+  const sel = builderState.selectedIndex;
+  if (moveLeftBtn) moveLeftBtn.disabled = !hasTokens || sel <= 0;
+  if (moveRightBtn) moveRightBtn.disabled = !hasTokens || sel < 0 || sel >= builderState.tokens.length - 1;
+  if (clearBtn) clearBtn.disabled = !hasTokens;
+}
+
+/**
+ * Move the currently selected emoji token left (-1) or right (+1).
+ */
+function moveSelectedToken(delta) {
+  const idx = builderState.selectedIndex;
+  const next = idx + delta;
+  if (idx < 0 || next < 0 || next >= builderState.tokens.length) {
+    return;
+  }
+  const temp = builderState.tokens[idx];
+  builderState.tokens[idx] = builderState.tokens[next];
+  builderState.tokens[next] = temp;
+  builderState.selectedIndex = next;
+  renderBuilderSequence();
+}
+
+/**
+ * Render category chips inside the Emoji Picker.
+ */
+function renderEmojiPickerCategories() {
+  const container = document.getElementById("picker-cats");
+  if (!container) {
+    return;
+  }
+  container.innerHTML = "";
+  const fragment = document.createDocumentFragment();
+
+  state.emojiPickerData.forEach((group) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "picker-cat-chip";
+    btn.textContent = group.category;
+    if (group.category === builderState.pickerCategory) {
+      btn.classList.add("is-active");
+    }
+    btn.addEventListener("click", () => {
+      builderState.pickerCategory = group.category;
+      renderEmojiPickerCategories();
+      renderEmojiPickerGrid();
+    });
+    fragment.appendChild(btn);
+  });
+
+  container.appendChild(fragment);
+}
+
+/**
+ * Render selectable emojis in the Emoji Picker grid.
+ */
+function renderEmojiPickerGrid() {
+  const grid = document.getElementById("picker-grid");
+  if (!grid) {
+    return;
+  }
+  grid.innerHTML = "";
+
+  const query = builderState.pickerQuery.trim().toLowerCase();
+  let items = [];
+
+  if (query) {
+    state.emojiPickerData.forEach((group) => {
+      group.emojis.forEach((e) => {
+        if (e.name.toLowerCase().includes(query) || e.char.includes(query)) {
+          items.push(e);
+        }
+      });
+    });
+  } else {
+    const activeGroup = state.emojiPickerData.find(
+      (g) => g.category === builderState.pickerCategory
+    );
+    items = activeGroup ? activeGroup.emojis : [];
+  }
+
+  const fragment = document.createDocumentFragment();
+  items.forEach((entry) => {
+    const displayChar = applySkinTone(entry.char, builderState.skinTone, entry.skintone);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "picker-emoji-btn";
+    btn.textContent = displayChar;
+    btn.title = entry.name;
+    btn.setAttribute("aria-label", `Add ${entry.name}`);
+    btn.addEventListener("click", () => {
+      builderState.tokens.push(displayChar);
+      builderState.selectedIndex = builderState.tokens.length - 1;
+      renderBuilderSequence();
+    });
+    fragment.appendChild(btn);
+  });
+
+  grid.appendChild(fragment);
+}
+
+/**
+ * Validate and save a newly created or edited custom combo to storage.
+ */
+async function saveComboFromModal() {
+  const titleInput = document.getElementById("combo-title-input");
+  const descInput = document.getElementById("combo-desc-input");
+  const errorEl = document.getElementById("combo-modal-error");
+
+  const emojis = builderState.tokens.join("").trim();
+  const title = titleInput ? titleInput.value.trim() : "";
+  const meaning = descInput ? descInput.value.trim() : "";
+
+  if (!emojis) {
+    if (errorEl) {
+      errorEl.textContent = "Pick at least one emoji";
+      errorEl.hidden = false;
+    }
+    return;
+  }
+
+  if (!title || !meaning) {
+    if (errorEl) {
+      errorEl.textContent = "Enter both a title and description";
+      errorEl.hidden = false;
+    }
+    return;
+  }
+
+  const keywords = Array.from(
+    new Set([...tokenizeWords(title), ...tokenizeWords(meaning)])
+  );
+  const now = Date.now();
+
+  if (builderState.editingId) {
+    state.customCombos = state.customCombos.map((item) =>
+      item.id === builderState.editingId
+        ? { ...item, emojis, title, meaning, keywords, updatedAt: now }
+        : item
+    );
+    showToast("Combo updated");
+  } else {
+    const newId = `custom-${now}-${Math.random().toString(36).slice(2, 6)}`;
+    const newCombo = {
+      id: newId,
+      emojis,
+      title,
+      meaning,
+      category: "My Combos",
+      keywords,
+      isCustom: true,
+      createdAt: now,
+      updatedAt: now
+    };
+    state.customCombos = [newCombo, ...state.customCombos];
+    showToast("Custom combo saved");
+  }
+
+  rebuildCombinedLookup();
+  await writeStorage({ customCombos: state.customCombos });
+
+  closeComboModal();
+  state.activeView = "custom";
+  syncNavigationUI();
+  updateCombinationView();
+}
+
+/**
+ * Delete a custom combination without affecting built-in combos, Favorites, or Recent.
+ */
+async function deleteCustomCombo(id) {
+  state.customCombos = state.customCombos.filter((item) => item.id !== id);
+  rebuildCombinedLookup();
+  await writeStorage({ customCombos: state.customCombos });
+  syncNavigationUI();
+  updateCombinationView();
+  showToast("Combo deleted");
+}
+
+/**
+ * Initialize popup data, persisted Favorites/Recent/Custom state, and UI.
  */
 async function initPopup() {
   bindEvents();
 
   try {
-    const [categories, combinations, stored] = await Promise.all([
+    const [categories, combinations, pickerData, stored] = await Promise.all([
       loadJson("data/categories.json"),
       loadJson("data/combinations.json"),
-      readStorage(["favorites", "recent"])
+      loadJson("data/emoji-picker.json"),
+      readStorage(["favorites", "recent", "customCombos"])
     ]);
 
     state.categories = categories;
     state.combinations = combinations;
-    state.combinationById = new Map(combinations.map((item) => [item.id, item]));
-    state.searchIndex = buildSearchIndex(combinations);
+    state.emojiPickerData = Array.isArray(pickerData) ? pickerData : [];
+    state.customCombos = normalizeCustomCombos(stored.customCombos);
+    rebuildCombinedLookup();
 
     state.favorites = normalizeFavorites(stored.favorites);
     state.favoriteSet = new Set(state.favorites);

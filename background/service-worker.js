@@ -2,7 +2,8 @@
 
 const DEFAULT_STORAGE_STATE = {
   favorites: [],
-  recent: []
+  recent: [],
+  customCombos: []
 };
 
 /**
@@ -12,6 +13,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   const existing = await chrome.storage.local.get([
     "favorites",
     "recent",
+    "customCombos",
     "initializedAt"
   ]);
 
@@ -23,6 +25,10 @@ chrome.runtime.onInstalled.addListener(async () => {
 
   if (!Array.isArray(existing.recent)) {
     updates.recent = DEFAULT_STORAGE_STATE.recent;
+  }
+
+  if (!Array.isArray(existing.customCombos)) {
+    updates.customCombos = DEFAULT_STORAGE_STATE.customCombos;
   }
 
   if (!existing.initializedAt) {
