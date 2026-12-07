@@ -1,0 +1,162 @@
+[
+  {
+    "id": "combo-01",
+    "emojis": "😎👍🏻 ... 😭🕶️🤏🏻",
+    "meaning": "Acting totally fine when you're actually falling apart",
+    "category": "Funny",
+    "trending": true,
+    "keywords": ["fine", "crying", "sunglasses", "pretend", "pain", "mood"]
+  },
+  {
+    "id": "combo-02",
+    "emojis": "🤔😦😮😳🤯",
+    "meaning": "Slowly realizing what just happened",
+    "category": "Reactions",
+    "trending": true,
+    "keywords": ["mind blown", "realization", "shock", "thinking", "surprised"]
+  },
+  {
+    "id": "combo-03",
+    "emojis": "📱🧍🏻‍♂️🏃🏻‍♂️💨",
+    "meaning": "Dropped everything and sprinted after seeing that text",
+    "category": "Stories",
+    "trending": true,
+    "keywords": ["running", "fast", "message", "reply", "hurry", "omw"]
+  },
+  {
+    "id": "combo-04",
+    "emojis": "👀🍿🪑",
+    "meaning": "Seated and ready for the drama to unfold",
+    "category": "Reactions",
+    "trending": true,
+    "keywords": ["drama", "tea", "watching", "popcorn", "gossip"]
+  },
+  {
+    "id": "combo-05",
+    "emojis": "🧠💡⚡",
+    "meaning": "Sudden genius idea at 2 AM",
+    "category": "Developer Life",
+    "trending": true,
+    "keywords": ["idea", "eureka", "brainstorm", "smart", "spark"]
+  },
+  {
+    "id": "combo-06",
+    "emojis": "🥹👉🏻👈🏻💕",
+    "meaning": "Shyly asking for a tiny favor with maximum cuteness",
+    "category": "Love",
+    "trending": true,
+    "keywords": ["shy", "cute", "please", "crush", "sweet", "affection"]
+  },
+  {
+    "id": "combo-07",
+    "emojis": "📚😎➡️📖😵➡️😭",
+    "meaning": "Confidence before opening the textbook vs. reality",
+    "category": "Stories",
+    "trending": false,
+    "keywords": ["study", "exam", "school", "college", "overwhelmed"]
+  },
+  {
+    "id": "combo-08",
+    "emojis": "🤨📸🚔",
+    "meaning": "Caught in 4K — calling the internet police",
+    "category": "Savage",
+    "trending": true,
+    "keywords": ["caught", "screenshot", "suspect", "busted", "receipts"]
+  },
+  {
+    "id": "combo-09",
+    "emojis": "☕💻🐛🔥🫠",
+    "meaning": "Production is on fire before the morning coffee kicks in",
+    "category": "Developer Life",
+    "trending": false,
+    "keywords": ["bug", "coding", "prod", "deploy", "coffee", "work"]
+  },
+  {
+    "id": "combo-10",
+    "emojis": "🎮😤➡️🏆🥳",
+    "meaning": "Locked in after losing three matches, finally got the win",
+    "category": "Gaming",
+    "trending": false,
+    "keywords": ["win", "clutch", "victory", "ranked", "gg"]
+  },
+  {
+    "id": "combo-11",
+    "emojis": "🎤💧⬇️🚶🏻‍♂️",
+    "meaning": "Mic drop and walking away undefeated",
+    "category": "Savage",
+    "trending": false,
+    "keywords": ["mic drop", "roast", "comeback", "done", "win"]
+  },
+  {
+    "id": "combo-12",
+    "emojis": "🫂🤍🩹✨",
+    "meaning": "Sending a warm hug when words aren't enough",
+    "category": "Emotional",
+    "trending": false,
+    "keywords": ["hug", "comfort", "support", "care", "healing"]
+  },
+  {
+    "id": "combo-13",
+    "emojis": "🤡🎪🎟️",
+    "meaning": "Congratulations, you played yourself",
+    "category": "Funny",
+    "trending": false,
+    "keywords": ["clown", "fool", "joke", "silly", "mistake"]
+  },
+  {
+    "id": "combo-14",
+    "emojis": "🫀💓🫠💘",
+    "meaning": "Heart completely melted by one message",
+    "category": "Love",
+    "trending": false,
+    "keywords": ["heart", "love", "crush", "melting", "romance"]
+  },
+  {
+    "id": "combo-15",
+    "emojis": "🎧🌌🌧️💭",
+    "meaning": "Late-night overthinking with headphones on",
+    "category": "Emotional",
+    "trending": false,
+    "keywords": ["music", "night", "rain", "feelings", "vibe", "deep"]
+  },
+  {
+    "id": "combo-16",
+    "emojis": "🕹️👥📢💀",
+    "meaning": "When the whole squad gets wiped in two seconds",
+    "category": "Gaming",
+    "trending": false,
+    "keywords": ["squad", "dead", "lose", "multiplayer", "team"]
+  },
+  {
+    "id": "combo-17",
+    "emojis": "🧑‍💻🔍❓➡️💡✅",
+    "meaning": "Two hours of debugging fixed by one missing semicolon",
+    "category": "Developer Life",
+    "trending": false,
+    "keywords": ["debug", "fix", "solved", "code", "programming"]
+  },
+  {
+    "id": "combo-18",
+    "emojis": "💅🏻☕😌",
+    "meaning": "Unbothered, hydrated, and minding my own business",
+    "category": "Savage",
+    "trending": false,
+    "keywords": ["unbothered", "chill", "sassy", "tea", "mood"]
+  },
+  {
+    "id": "combo-19",
+    "emojis": "🛏️📱👀➡️☀️🐓😱",
+    "meaning": "Just one more scroll and suddenly it's 7 AM",
+    "category": "Stories",
+    "trending": false,
+    "keywords": ["sleep", "morning", "doomscroll", "all nighter", "tired"]
+  },
+  {
+    "id": "combo-20",
+    "emojis": "🫡😭💔",
+    "meaning": "Respecting the sacrifice with tears in my eyes",
+    "category": "Reactions",
+    "trending": false,
+    "keywords": ["salute", "respect", "sad", "rip", "goodbye"]
+  }
+]
