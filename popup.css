@@ -716,6 +716,50 @@ body {
   display: none;
 }
 
+.search-highlight {
+  background-color: rgba(124, 92, 255, 0.28);
+  color: #ede9fe;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.empty-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.empty-suggestions[hidden] {
+  display: none;
+}
+
+.suggestion-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.suggestion-chip:hover {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: #dcd3ff;
+}
+
+.empty-reset-btn[hidden] {
+  display: none;
+}
+
 /* Toast Feedback */
 .toast {
   position: absolute;

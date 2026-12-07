@@ -2,6 +2,71 @@
 
 const MAX_RECENT_ITEMS = 50;
 
+const SEARCH_STOP_WORDS = new Set([
+  "i", "im", "am", "is", "are", "was", "were", "be", "been", "being",
+  "the", "a", "an", "to", "of", "in", "on", "at", "for", "with", "by",
+  "when", "while", "where", "who", "what", "why", "how",
+  "she", "he", "they", "we", "you", "me", "my", "your", "his", "her", "their", "it", "its",
+  "that", "this", "these", "those", "and", "or", "but", "so", "very", "really", "just",
+  "feeling", "feel", "like", "about", "into", "from", "not", "do", "does", "did", "have", "has"
+]);
+
+const IRREGULAR_STEMS = {
+  won: "win",
+  ran: "run",
+  crying: "cry",
+  cried: "cry",
+  ignores: "ignor",
+  ignoring: "ignor",
+  ignored: "ignor",
+  pretending: "pretend",
+  pretended: "pretend",
+  missing: "miss",
+  missed: "miss",
+  betrayed: "betray",
+  betraying: "betray",
+  working: "work",
+  worked: "work",
+  coding: "code",
+  coded: "code",
+  gaming: "game",
+  sleeping: "sleep",
+  slept: "sleep",
+  broken: "break",
+  broke: "break",
+  laughing: "laugh",
+  laughed: "laugh"
+};
+
+const SYNONYM_GROUPS = [
+  ["ignore", "ignored", "ghosted", "read", "avoid", "unbothered", "silent", "wall", "cold"],
+  ["innocent", "angel", "halo", "pure", "pretend"],
+  ["miss", "missing", "distance", "nostalgia", "memories", "lonely", "apart"],
+  ["monday", "office", "work", "job", "meeting", "boss", "coffee", "desk", "sloth", "clocked"],
+  ["betray", "betrayed", "fake", "snake", "liar", "trust", "heartbreak", "exposed", "hurt"],
+  ["win", "won", "victory", "trophy", "champ", "clutch", "gg", "streak", "success", "beaten"],
+  ["game", "gaming", "match", "ranked", "multiplayer", "squad", "boss", "fps", "rpg"],
+  ["code", "coding", "developer", "programming", "bug", "debug", "prod", "deploy", "git", "css", "sql", "api", "script"],
+  ["broken", "bug", "crash", "error", "exploded", "fix", "fail", "disaster", "oops"],
+  ["sad", "cry", "crying", "tears", "heartbreak", "lonely", "grief", "emotional", "comfort"],
+  ["happy", "excited", "joy", "celebrate", "party", "hype", "proud", "awesome", "yay"],
+  ["love", "romantic", "crush", "affection", "heart", "couple", "date", "cute", "flirt", "sweet"],
+  ["angry", "mad", "fuming", "rage", "annoyed", "frustrated", "tilt", "steam"],
+  ["tired", "sleepy", "exhausted", "sleep", "nap", "bed", "burnout", "yawn"],
+  ["escape", "run", "running", "sprint", "exit", "bye", "nope"],
+  ["food", "hungry", "eat", "pizza", "snack", "dinner", "breakfast", "ramen", "tacos", "coffee"],
+  ["exam", "study", "school", "college", "textbook", "test", "graduation"]
+];
+
+const PHRASE_CONCEPTS = [
+  { phrase: "not working", terms: ["broken", "bug", "crash", "error", "fail", "fix", "exploded"] },
+  { phrase: "left on read", terms: ["ignore", "ghosted", "avoid"] },
+  { phrase: "running away", terms: ["escape", "sprint", "running", "bye"] },
+  { phrase: "office mood", terms: ["monday", "work", "job", "coffee", "sloth", "meeting"] }
+];
+
+const SUGGESTION_TERMS = ["mood", "crying", "love", "gaming", "developer", "monday"];
+
 const COPY_ICON_SVG = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
@@ -39,6 +104,7 @@ const state = {
   categories: [],
   combinations: [],
   combinationById: new Map(),
+  searchIndex: new Map(),
   activeView: "all",
   activeCategory: "All",
   searchQuery: "",
@@ -389,7 +455,284 @@ function renderCategories(categories, activeCategory) {
 }
 
 /**
- * Filter combinations by active view (all/favorites/recent), category, and search query.
+ * Lightweight deterministic English stemmer for offline search.
+ */
+function stemWord(word) {
+  if (IRREGULAR_STEMS[word]) {
+    return IRREGULAR_STEMS[word];
+  }
+  if (word.length <= 3) {
+    return word;
+  }
+  if (word.endsWith("ies") && word.length > 4) {
+    return `${word.slice(0, -3)}y`;
+  }
+  if (word.endsWith("ied") && word.length > 4) {
+    return `${word.slice(0, -3)}y`;
+  }
+  if (word.endsWith("ing") && word.length > 5) {
+    return word.slice(0, -3);
+  }
+  if (word.endsWith("ed") && word.length > 4) {
+    return word.slice(0, -2);
+  }
+  if (word.endsWith("es") && word.length > 4) {
+    return word.slice(0, -2);
+  }
+  if (word.endsWith("s") && !word.endsWith("ss") && word.length > 3) {
+    return word.slice(0, -1);
+  }
+  return word;
+}
+
+/**
+ * Tokenize a string into lowercase alphanumeric words.
+ */
+function tokenizeWords(text) {
+  const cleaned = String(text || "")
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9\s]+/g, " ")
+    .trim();
+  if (!cleaned) {
+    return [];
+  }
+  return cleaned.split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Build bidirectional synonym lookup keyed by stemmed word.
+ */
+function buildSynonymLookup() {
+  const lookup = new Map();
+  SYNONYM_GROUPS.forEach((group) => {
+    const stems = group.map(stemWord);
+    stems.forEach((stem) => {
+      if (!lookup.has(stem)) {
+        lookup.set(stem, new Set());
+      }
+      const target = lookup.get(stem);
+      stems.forEach((other) => {
+        if (other !== stem) {
+          target.add(other);
+        }
+      });
+    });
+  });
+  return lookup;
+}
+
+const SYNONYM_LOOKUP = buildSynonymLookup();
+
+/**
+ * Check if two words are within Levenshtein edit distance 1 (for minor typos).
+ */
+function isEditDistanceOne(a, b) {
+  const lenA = a.length;
+  const lenB = b.length;
+  if (Math.abs(lenA - lenB) > 1) {
+    return false;
+  }
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < lenA && j < lenB) {
+    if (a[i] === b[j]) {
+      i += 1;
+      j += 1;
+    } else {
+      edits += 1;
+      if (edits > 1) {
+        return false;
+      }
+      if (lenA > lenB) {
+        i += 1;
+      } else if (lenB > lenA) {
+        j += 1;
+      } else {
+        i += 1;
+        j += 1;
+      }
+    }
+  }
+  if (i < lenA || j < lenB) {
+    edits += 1;
+  }
+  return edits === 1;
+}
+
+/**
+ * Precompute search index for all combinations once at startup.
+ */
+function buildSearchIndex(combinations) {
+  const index = new Map();
+
+  combinations.forEach((item) => {
+    const meaningLower = (item.meaning || "").toLowerCase();
+    const keywordsList = Array.isArray(item.keywords) ? item.keywords : [];
+    const keywordsLower = keywordsList.join(" ").toLowerCase();
+    const categoryLower = (item.category || "").toLowerCase();
+
+    const meaningWords = tokenizeWords(meaningLower);
+    const keywordWords = tokenizeWords(keywordsLower);
+    const categoryWords = tokenizeWords(categoryLower);
+
+    index.set(item.id, {
+      emojis: item.emojis || "",
+      meaningLower,
+      keywordsLower,
+      categoryLower,
+      meaningWordSet: new Set(meaningWords),
+      keywordWordSet: new Set(keywordWords),
+      categoryWordSet: new Set(categoryWords),
+      meaningStemSet: new Set(meaningWords.map(stemWord)),
+      keywordStemSet: new Set(keywordWords.map(stemWord)),
+      categoryStemSet: new Set(categoryWords.map(stemWord)),
+      allWords: Array.from(new Set([...meaningWords, ...keywordWords]))
+    });
+  });
+
+  return index;
+}
+
+/**
+ * Parse user query into normalized phrase, core tokens, stems, and concept expansions.
+ */
+function parseSearchQuery(rawQuery) {
+  const normalized = rawQuery.trim().toLowerCase().replace(/\s+/g, " ");
+  const rawWords = tokenizeWords(normalized);
+  const filteredWords = rawWords.filter((w) => !SEARCH_STOP_WORDS.has(w));
+  const coreWords = filteredWords.length > 0 ? filteredWords : rawWords;
+
+  const extraTerms = [];
+  PHRASE_CONCEPTS.forEach((entry) => {
+    if (normalized.includes(entry.phrase)) {
+      extraTerms.push(...entry.terms);
+    }
+  });
+
+  const coreTokens = coreWords.map((word) => {
+    const stem = stemWord(word);
+    const synonyms = SYNONYM_LOOKUP.get(stem) || new Set();
+    return { word, stem, synonyms };
+  });
+
+  const expansionStems = new Set(extraTerms.map(stemWord));
+
+  return {
+    normalized,
+    coreTokens,
+    expansionStems
+  };
+}
+
+/**
+ * Score a combination against a parsed search query. Returns { score, highlightTerms }.
+ */
+function scoreCombination(indexed, queryInfo) {
+  if (!indexed) {
+    return { score: 0, highlightTerms: [] };
+  }
+
+  const { normalized, coreTokens, expansionStems } = queryInfo;
+  let score = 0;
+  let matchedCoreCount = 0;
+  const highlightTerms = new Set();
+
+  if (indexed.emojis.includes(normalized)) {
+    score += 110;
+  }
+  if (normalized.length >= 2 && indexed.meaningLower.includes(normalized)) {
+    score += 120;
+  } else if (normalized.length >= 2 && indexed.keywordsLower.includes(normalized)) {
+    score += 90;
+  }
+
+  coreTokens.forEach(({ word, stem, synonyms }) => {
+    let tokenScore = 0;
+
+    if (indexed.meaningWordSet.has(word)) {
+      tokenScore = Math.max(tokenScore, 44);
+      highlightTerms.add(word);
+    }
+    if (indexed.keywordWordSet.has(word)) {
+      tokenScore = tokenScore > 0 ? tokenScore + 8 : 36;
+    }
+    if (indexed.meaningStemSet.has(stem)) {
+      tokenScore = Math.max(tokenScore, 26);
+      highlightTerms.add(word);
+      highlightTerms.add(stem);
+    }
+    if (indexed.keywordStemSet.has(stem)) {
+      tokenScore = Math.max(tokenScore, 22);
+    }
+
+    if (tokenScore === 0 && word.length >= 3) {
+      for (const candidate of indexed.allWords) {
+        if (candidate.startsWith(word) || candidate.startsWith(stem)) {
+          tokenScore = Math.max(tokenScore, 18);
+          highlightTerms.add(candidate);
+          break;
+        }
+      }
+    }
+
+    if (tokenScore === 0 && word.length >= 4) {
+      for (const candidate of indexed.allWords) {
+        if (isEditDistanceOne(word, candidate)) {
+          tokenScore = Math.max(tokenScore, 14);
+          highlightTerms.add(candidate);
+          break;
+        }
+      }
+    }
+
+    if (tokenScore === 0 && synonyms.size > 0) {
+      for (const synStem of synonyms) {
+        if (indexed.meaningStemSet.has(synStem) || indexed.keywordStemSet.has(synStem)) {
+          tokenScore = Math.max(tokenScore, 13);
+          break;
+        }
+      }
+    }
+
+    if (indexed.categoryWordSet.has(word) || indexed.categoryStemSet.has(stem)) {
+      tokenScore = Math.max(tokenScore, 11);
+    }
+
+    if (tokenScore > 0) {
+      matchedCoreCount += 1;
+      score += tokenScore;
+    }
+  });
+
+  if (expansionStems.size > 0) {
+    let conceptHits = 0;
+    for (const cStem of expansionStems) {
+      if (indexed.meaningStemSet.has(cStem) || indexed.keywordStemSet.has(cStem)) {
+        conceptHits += 1;
+      }
+    }
+    if (conceptHits > 0) {
+      score += Math.min(28, conceptHits * 14);
+    }
+  }
+
+  if (coreTokens.length > 1 && matchedCoreCount > 0) {
+    score += Math.round((matchedCoreCount / coreTokens.length) * 30);
+  }
+
+  // Filter out weak single-generic-token noise when user wrote a multi-word phrase
+  const minThreshold = coreTokens.length >= 3 ? 13 : 10;
+  if (score < minThreshold) {
+    return { score: 0, highlightTerms: [] };
+  }
+
+  return { score, highlightTerms: Array.from(highlightTerms) };
+}
+
+/**
+ * Filter and rank combinations by active view, category, and smart search query.
  */
 function getFilteredCombinations(
   combinations,
@@ -398,7 +741,8 @@ function getFilteredCombinations(
   searchQuery,
   favoriteSet,
   recentList,
-  combinationById
+  combinationById,
+  searchIndex
 ) {
   let sourceList = combinations;
 
@@ -410,33 +754,31 @@ function getFilteredCombinations(
       .filter(Boolean);
   }
 
-  const query = searchQuery.trim().toLowerCase();
-
-  return sourceList.filter((item) => {
-    const matchesCategory =
+  const categoryFiltered = sourceList.filter(
+    (item) =>
       activeCategory === "All" ||
       (activeCategory === "Trending" && item.trending === true) ||
-      item.category === activeCategory;
+      item.category === activeCategory
+  );
 
-    if (!matchesCategory) {
-      return false;
+  const trimmed = searchQuery.trim();
+  if (!trimmed) {
+    return categoryFiltered.map((item) => ({ item, highlightTerms: [] }));
+  }
+
+  const queryInfo = parseSearchQuery(trimmed);
+  const scored = [];
+
+  categoryFiltered.forEach((item, originalOrder) => {
+    const indexed = searchIndex.get(item.id);
+    const { score, highlightTerms } = scoreCombination(indexed, queryInfo);
+    if (score > 0) {
+      scored.push({ item, score, originalOrder, highlightTerms });
     }
-
-    if (!query) {
-      return true;
-    }
-
-    const haystack = [
-      item.emojis,
-      item.meaning,
-      item.category,
-      ...(Array.isArray(item.keywords) ? item.keywords : [])
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.includes(query);
   });
+
+  scored.sort((a, b) => b.score - a.score || a.originalOrder - b.originalOrder);
+  return scored.map(({ item, highlightTerms }) => ({ item, highlightTerms }));
 }
 
 /**
@@ -532,9 +874,45 @@ function indicateCardCopied(cardEl, copyBtnEl) {
 }
 
 /**
- * Build a single combination card element with favorite toggle and copy button.
+ * Safely render text with highlighted search matches using DOM nodes.
  */
-function createCombinationCard(item) {
+function renderHighlightedText(container, text, highlightTerms) {
+  if (!Array.isArray(highlightTerms) || highlightTerms.length === 0) {
+    container.textContent = text;
+    return;
+  }
+
+  const escaped = highlightTerms
+    .filter((t) => typeof t === "string" && t.length >= 2)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+  if (escaped.length === 0) {
+    container.textContent = text;
+    return;
+  }
+
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const parts = text.split(regex);
+
+  parts.forEach((part, idx) => {
+    if (!part) {
+      return;
+    }
+    if (idx % 2 === 1) {
+      const mark = document.createElement("mark");
+      mark.className = "search-highlight";
+      mark.textContent = part;
+      container.appendChild(mark);
+    } else {
+      container.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+/**
+ * Build a single combination card element with favorite toggle, copy, and insert buttons.
+ */
+function createCombinationCard(item, highlightTerms = []) {
   const card = document.createElement("article");
   card.className = "combination-card";
   card.setAttribute("role", "listitem");
@@ -548,7 +926,7 @@ function createCombinationCard(item) {
 
   const meaning = document.createElement("p");
   meaning.className = "card-meaning";
-  meaning.textContent = item.meaning;
+  renderHighlightedText(meaning, item.meaning, highlightTerms);
 
   content.appendChild(emojis);
   content.appendChild(meaning);
@@ -625,14 +1003,54 @@ function createCombinationCard(item) {
 }
 
 /**
+ * Render clickable alternative search suggestion chips in the empty state.
+ */
+function renderEmptySuggestions(container) {
+  if (!container) {
+    return;
+  }
+  container.innerHTML = "";
+
+  if (!state.searchQuery.trim()) {
+    container.hidden = true;
+    return;
+  }
+
+  container.hidden = false;
+  const fragment = document.createDocumentFragment();
+  SUGGESTION_TERMS.forEach((term) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "suggestion-chip";
+    btn.textContent = term;
+    btn.addEventListener("click", () => {
+      const searchInput = document.getElementById("search-input");
+      const searchClear = document.getElementById("search-clear");
+      const searchShortcut = document.getElementById("search-shortcut");
+      state.searchQuery = term;
+      if (searchInput) {
+        searchInput.value = term;
+        searchInput.focus();
+      }
+      if (searchClear) searchClear.hidden = false;
+      if (searchShortcut) searchShortcut.hidden = true;
+      updateCombinationView();
+    });
+    fragment.appendChild(btn);
+  });
+  container.appendChild(fragment);
+}
+
+/**
  * Render the filtered list of combination cards and contextual empty state.
  */
-function renderCombinations(items) {
+function renderCombinations(results) {
   const gridEl = document.getElementById("combination-grid");
   const emptyEl = document.getElementById("empty-state");
   const emptyTitleEl = document.getElementById("empty-title");
   const emptyCopyEl = document.getElementById("empty-copy");
   const resetBtn = document.getElementById("empty-reset-btn");
+  const suggestionsEl = document.getElementById("empty-suggestions");
   const countEl = document.getElementById("results-count");
 
   if (!gridEl || !emptyEl || !countEl) {
@@ -640,32 +1058,35 @@ function renderCombinations(items) {
   }
 
   gridEl.innerHTML = "";
-  const label = items.length === 1 ? "expression" : "expressions";
-  countEl.textContent = `${items.length} ${label}`;
+  const label = results.length === 1 ? "expression" : "expressions";
+  countEl.textContent = `${results.length} ${label}`;
 
-  if (items.length === 0) {
+  if (results.length === 0) {
     emptyEl.hidden = false;
 
     if (state.activeView === "favorites" && state.favorites.length === 0) {
       if (emptyTitleEl) emptyTitleEl.textContent = "No favorites yet";
       if (emptyCopyEl) emptyCopyEl.textContent = "Tap the heart on any expression to save it here.";
       if (resetBtn) resetBtn.hidden = true;
+      if (suggestionsEl) suggestionsEl.hidden = true;
     } else if (state.activeView === "recent" && state.recent.length === 0) {
       if (emptyTitleEl) emptyTitleEl.textContent = "No recently used combinations yet";
-      if (emptyCopyEl) emptyCopyEl.textContent = "Copy any expression and your latest 50 will appear here.";
+      if (emptyCopyEl) emptyCopyEl.textContent = "Copy or insert any expression and your latest 50 will appear here.";
       if (resetBtn) resetBtn.hidden = true;
+      if (suggestionsEl) suggestionsEl.hidden = true;
     } else {
       if (emptyTitleEl) emptyTitleEl.textContent = "No matching expressions";
-      if (emptyCopyEl) emptyCopyEl.textContent = "Try another keyword or switch to a different category.";
+      if (emptyCopyEl) emptyCopyEl.textContent = "Try another keyword, switch category, or pick a suggestion:";
       if (resetBtn) resetBtn.hidden = state.activeCategory === "All";
+      renderEmptySuggestions(suggestionsEl);
     }
     return;
   }
 
   emptyEl.hidden = true;
   const fragment = document.createDocumentFragment();
-  items.forEach((item) => {
-    fragment.appendChild(createCombinationCard(item));
+  results.forEach(({ item, highlightTerms }) => {
+    fragment.appendChild(createCombinationCard(item, highlightTerms));
   });
   gridEl.appendChild(fragment);
 }
@@ -681,7 +1102,8 @@ function updateCombinationView() {
     state.searchQuery,
     state.favoriteSet,
     state.recent,
-    state.combinationById
+    state.combinationById,
+    state.searchIndex
   );
   renderCombinations(filtered);
 }
@@ -819,6 +1241,7 @@ async function initPopup() {
     state.categories = categories;
     state.combinations = combinations;
     state.combinationById = new Map(combinations.map((item) => [item.id, item]));
+    state.searchIndex = buildSearchIndex(combinations);
 
     state.favorites = normalizeFavorites(stored.favorites);
     state.favoriteSet = new Set(state.favorites);
