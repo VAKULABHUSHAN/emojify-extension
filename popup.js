@@ -1,5 +1,7 @@
 "use strict";
 
+const MAX_RECENT_ITEMS = 50;
+
 const COPY_ICON_SVG = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
@@ -13,11 +15,28 @@ const CHECK_ICON_SVG = `
   </svg>
 `;
 
+const HEART_OUTLINE_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+  </svg>
+`;
+
+const HEART_FILLED_SVG = `
+  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+  </svg>
+`;
+
 const state = {
   categories: [],
   combinations: [],
+  combinationById: new Map(),
+  activeView: "all",
   activeCategory: "All",
-  searchQuery: ""
+  searchQuery: "",
+  favorites: [],
+  favoriteSet: new Set(),
+  recent: []
 };
 
 let toastTimer = null;
@@ -41,6 +60,114 @@ async function loadJson(path) {
     throw new Error(`Failed to load ${path}: ${response.status}`);
   }
   return response.json();
+}
+
+/**
+ * Check whether chrome.storage.local is available.
+ */
+function hasChromeStorage() {
+  return (
+    typeof chrome !== "undefined" &&
+    chrome.storage &&
+    chrome.storage.local &&
+    typeof chrome.storage.local.get === "function"
+  );
+}
+
+/**
+ * Read persisted keys from chrome.storage.local (with localStorage fallback).
+ */
+async function readStorage(keys) {
+  if (hasChromeStorage()) {
+    try {
+      return await chrome.storage.local.get(keys);
+    } catch (_err) {
+      return {};
+    }
+  }
+
+  const result = {};
+  keys.forEach((key) => {
+    try {
+      const raw = window.localStorage.getItem(`emojify_${key}`);
+      if (raw !== null) {
+        result[key] = JSON.parse(raw);
+      }
+    } catch (_err) {
+      // Ignore storage fallback errors.
+    }
+  });
+  return result;
+}
+
+/**
+ * Write persisted keys to chrome.storage.local (with localStorage fallback).
+ */
+async function writeStorage(payload) {
+  if (hasChromeStorage()) {
+    try {
+      await chrome.storage.local.set(payload);
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  try {
+    Object.entries(payload).forEach(([key, value]) => {
+      window.localStorage.setItem(`emojify_${key}`, JSON.stringify(value));
+    });
+    return true;
+  } catch (_err) {
+    return false;
+  }
+}
+
+/**
+ * Normalize favorite IDs into a deduplicated array.
+ */
+function normalizeFavorites(rawFavorites) {
+  if (!Array.isArray(rawFavorites)) {
+    return [];
+  }
+  const seen = new Set();
+  const normalized = [];
+  rawFavorites.forEach((id) => {
+    if (typeof id === "string" && id.length > 0 && !seen.has(id)) {
+      seen.add(id);
+      normalized.push(id);
+    }
+  });
+  return normalized;
+}
+
+/**
+ * Normalize recent items into [{ id, timestamp }] sorted newest-first, max 50 unique.
+ */
+function normalizeRecent(rawRecent) {
+  if (!Array.isArray(rawRecent)) {
+    return [];
+  }
+  const sorted = rawRecent
+    .filter((entry) => entry && typeof entry.id === "string" && entry.id.length > 0)
+    .map((entry) => ({
+      id: entry.id,
+      timestamp: typeof entry.timestamp === "number" ? entry.timestamp : 0
+    }))
+    .sort((a, b) => b.timestamp - a.timestamp);
+
+  const seen = new Set();
+  const unique = [];
+  for (const entry of sorted) {
+    if (!seen.has(entry.id)) {
+      seen.add(entry.id);
+      unique.push(entry);
+      if (unique.length >= MAX_RECENT_ITEMS) {
+        break;
+      }
+    }
+  }
+  return unique;
 }
 
 /**
@@ -94,7 +221,127 @@ function showToast(message) {
 }
 
 /**
- * Render horizontal category filter chips.
+ * Update Favorites and Recent tab badges, header shortcut, and Clear Recent controls.
+ */
+function syncNavigationUI() {
+  const favBadge = document.getElementById("favorites-count");
+  const recentBadge = document.getElementById("recent-count");
+  const favShortcut = document.getElementById("favorites-shortcut");
+  const viewTabs = document.querySelectorAll("#view-tabs .view-tab");
+
+  if (favBadge) {
+    favBadge.textContent = String(state.favorites.length);
+    favBadge.hidden = state.favorites.length === 0;
+  }
+
+  if (recentBadge) {
+    recentBadge.textContent = String(state.recent.length);
+    recentBadge.hidden = state.recent.length === 0;
+  }
+
+  if (favShortcut) {
+    const isFavView = state.activeView === "favorites";
+    favShortcut.classList.toggle("is-active", isFavView);
+    favShortcut.setAttribute("aria-pressed", String(isFavView));
+  }
+
+  viewTabs.forEach((tab) => {
+    const isActive = tab.dataset.view === state.activeView;
+    tab.classList.toggle("is-active", isActive);
+    tab.setAttribute("aria-selected", String(isActive));
+  });
+
+  syncClearRecentControls(false);
+}
+
+/**
+ * Toggle visibility of Clear Recent button and inline confirmation.
+ */
+function syncClearRecentControls(confirmOpen) {
+  const controls = document.getElementById("clear-recent-controls");
+  const clearBtn = document.getElementById("clear-recent-btn");
+  const confirmBox = document.getElementById("clear-recent-confirm");
+
+  if (!controls || !clearBtn || !confirmBox) {
+    return;
+  }
+
+  const showControls = state.activeView === "recent" && state.recent.length > 0;
+  controls.hidden = !showControls;
+  clearBtn.hidden = !showControls || confirmOpen;
+  confirmBox.hidden = !showControls || !confirmOpen;
+}
+
+/**
+ * Switch between All, Favorites, and Recent views.
+ */
+function setActiveView(view) {
+  if (state.activeView === view) {
+    return;
+  }
+  state.activeView = view;
+  syncNavigationUI();
+  updateCombinationView();
+}
+
+/**
+ * Toggle an expression ID in Favorites and persist to storage.
+ */
+async function toggleFavorite(id, favBtnEl) {
+  const isAlreadyFav = state.favoriteSet.has(id);
+
+  if (isAlreadyFav) {
+    state.favoriteSet.delete(id);
+    state.favorites = state.favorites.filter((favId) => favId !== id);
+  } else {
+    state.favoriteSet.add(id);
+    state.favorites = [id, ...state.favorites];
+  }
+
+  if (favBtnEl) {
+    const nowFav = state.favoriteSet.has(id);
+    favBtnEl.classList.toggle("is-favorited", nowFav);
+    favBtnEl.setAttribute("aria-pressed", String(nowFav));
+    favBtnEl.title = nowFav ? "Remove from favorites" : "Add to favorites";
+    favBtnEl.innerHTML = nowFav ? HEART_FILLED_SVG : HEART_OUTLINE_SVG;
+  }
+
+  syncNavigationUI();
+  await writeStorage({ favorites: state.favorites });
+
+  if (state.activeView === "favorites") {
+    updateCombinationView();
+  }
+}
+
+/**
+ * Record a successful copy/insertion in Recently Used (max 50 unique, newest first).
+ */
+async function recordRecentUsage(id) {
+  const filtered = state.recent.filter((entry) => entry.id !== id);
+  state.recent = [{ id, timestamp: Date.now() }, ...filtered].slice(0, MAX_RECENT_ITEMS);
+
+  syncNavigationUI();
+  await writeStorage({ recent: state.recent });
+
+  if (state.activeView === "recent") {
+    updateCombinationView();
+  }
+}
+
+/**
+ * Clear Recently Used history only, leaving Favorites untouched.
+ */
+async function clearRecentHistory() {
+  state.recent = [];
+  syncNavigationUI();
+  await writeStorage({ recent: [] });
+  updateCombinationView();
+  showToast("Recent history cleared");
+}
+
+/**
+ * Render category filter chips.
  */
 function renderCategories(categories, activeCategory) {
   const listEl = document.getElementById("category-list");
@@ -134,12 +381,30 @@ function renderCategories(categories, activeCategory) {
 }
 
 /**
- * Filter combinations by active category and search query.
+ * Filter combinations by active view (all/favorites/recent), category, and search query.
  */
-function getFilteredCombinations(combinations, activeCategory, searchQuery) {
+function getFilteredCombinations(
+  combinations,
+  activeView,
+  activeCategory,
+  searchQuery,
+  favoriteSet,
+  recentList,
+  combinationById
+) {
+  let sourceList = combinations;
+
+  if (activeView === "favorites") {
+    sourceList = combinations.filter((item) => favoriteSet.has(item.id));
+  } else if (activeView === "recent") {
+    sourceList = recentList
+      .map((entry) => combinationById.get(entry.id))
+      .filter(Boolean);
+  }
+
   const query = searchQuery.trim().toLowerCase();
 
-  return combinations.filter((item) => {
+  return sourceList.filter((item) => {
     const matchesCategory =
       activeCategory === "All" ||
       (activeCategory === "Trending" && item.trending === true) ||
@@ -186,7 +451,7 @@ function indicateCardCopied(cardEl, copyBtnEl) {
 }
 
 /**
- * Build a single combination card element.
+ * Build a single combination card element with favorite toggle and copy button.
  */
 function createCombinationCard(item) {
   const card = document.createElement("article");
@@ -207,6 +472,26 @@ function createCombinationCard(item) {
   content.appendChild(emojis);
   content.appendChild(meaning);
 
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+
+  const isFav = state.favoriteSet.has(item.id);
+  const favBtn = document.createElement("button");
+  favBtn.type = "button";
+  favBtn.className = "fav-btn";
+  if (isFav) {
+    favBtn.classList.add("is-favorited");
+  }
+  favBtn.setAttribute("aria-label", isFav ? `Remove ${item.meaning} from favorites` : `Favorite ${item.meaning}`);
+  favBtn.setAttribute("aria-pressed", String(isFav));
+  favBtn.title = isFav ? "Remove from favorites" : "Add to favorites";
+  favBtn.innerHTML = isFav ? HEART_FILLED_SVG : HEART_OUTLINE_SVG;
+
+  favBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleFavorite(item.id, favBtn);
+  });
+
   const copyBtn = document.createElement("button");
   copyBtn.type = "button";
   copyBtn.className = "copy-btn";
@@ -220,6 +505,7 @@ function createCombinationCard(item) {
     if (ok) {
       indicateCardCopied(card, copyBtn);
       showToast("Copied to clipboard");
+      await recordRecentUsage(item.id);
     } else {
       showToast("Could not copy");
     }
@@ -228,18 +514,24 @@ function createCombinationCard(item) {
   copyBtn.addEventListener("click", handleCopy);
   card.addEventListener("click", handleCopy);
 
+  actions.appendChild(favBtn);
+  actions.appendChild(copyBtn);
+
   card.appendChild(content);
-  card.appendChild(copyBtn);
+  card.appendChild(actions);
 
   return card;
 }
 
 /**
- * Render the filtered list of combination cards and update metadata.
+ * Render the filtered list of combination cards and contextual empty state.
  */
 function renderCombinations(items) {
   const gridEl = document.getElementById("combination-grid");
   const emptyEl = document.getElementById("empty-state");
+  const emptyTitleEl = document.getElementById("empty-title");
+  const emptyCopyEl = document.getElementById("empty-copy");
+  const resetBtn = document.getElementById("empty-reset-btn");
   const countEl = document.getElementById("results-count");
 
   if (!gridEl || !emptyEl || !countEl) {
@@ -252,9 +544,19 @@ function renderCombinations(items) {
 
   if (items.length === 0) {
     emptyEl.hidden = false;
-    const resetBtn = document.getElementById("empty-reset-btn");
-    if (resetBtn) {
-      resetBtn.hidden = state.activeCategory === "All";
+
+    if (state.activeView === "favorites" && state.favorites.length === 0) {
+      if (emptyTitleEl) emptyTitleEl.textContent = "No favorites yet";
+      if (emptyCopyEl) emptyCopyEl.textContent = "Tap the heart on any expression to save it here.";
+      if (resetBtn) resetBtn.hidden = true;
+    } else if (state.activeView === "recent" && state.recent.length === 0) {
+      if (emptyTitleEl) emptyTitleEl.textContent = "No recently used combinations yet";
+      if (emptyCopyEl) emptyCopyEl.textContent = "Copy any expression and your latest 50 will appear here.";
+      if (resetBtn) resetBtn.hidden = true;
+    } else {
+      if (emptyTitleEl) emptyTitleEl.textContent = "No matching expressions";
+      if (emptyCopyEl) emptyCopyEl.textContent = "Try another keyword or switch to a different category.";
+      if (resetBtn) resetBtn.hidden = state.activeCategory === "All";
     }
     return;
   }
@@ -273,14 +575,18 @@ function renderCombinations(items) {
 function updateCombinationView() {
   const filtered = getFilteredCombinations(
     state.combinations,
+    state.activeView,
     state.activeCategory,
-    state.searchQuery
+    state.searchQuery,
+    state.favoriteSet,
+    state.recent,
+    state.combinationById
   );
   renderCombinations(filtered);
 }
 
 /**
- * Wire up search input and header button interactions.
+ * Wire up view tabs, search input, Clear Recent confirmation, and header actions.
  */
 function bindEvents() {
   const searchInput = document.getElementById("search-input");
@@ -289,6 +595,54 @@ function bindEvents() {
   const emptyResetBtn = document.getElementById("empty-reset-btn");
   const favoritesBtn = document.getElementById("favorites-shortcut");
   const settingsBtn = document.getElementById("settings-btn");
+  const viewTabs = document.querySelectorAll("#view-tabs .view-tab");
+  const clearRecentBtn = document.getElementById("clear-recent-btn");
+  const confirmClearBtn = document.getElementById("confirm-clear-recent");
+  const cancelClearBtn = document.getElementById("cancel-clear-recent");
+
+  const categoryList = document.getElementById("category-list");
+  if (categoryList) {
+    categoryList.addEventListener(
+      "wheel",
+      (event) => {
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          event.preventDefault();
+          categoryList.scrollLeft += event.deltaY;
+        }
+      },
+      { passive: false }
+    );
+  }
+
+  viewTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      setActiveView(tab.dataset.view || "all");
+    });
+  });
+
+  if (favoritesBtn) {
+    favoritesBtn.addEventListener("click", () => {
+      setActiveView(state.activeView === "favorites" ? "all" : "favorites");
+    });
+  }
+
+  if (clearRecentBtn) {
+    clearRecentBtn.addEventListener("click", () => {
+      syncClearRecentControls(true);
+    });
+  }
+
+  if (cancelClearBtn) {
+    cancelClearBtn.addEventListener("click", () => {
+      syncClearRecentControls(false);
+    });
+  }
+
+  if (confirmClearBtn) {
+    confirmClearBtn.addEventListener("click", () => {
+      clearRecentHistory();
+    });
+  }
 
   const syncSearchControls = () => {
     if (!searchInput || !searchClear) {
@@ -341,12 +695,6 @@ function bindEvents() {
     });
   }
 
-  if (favoritesBtn) {
-    favoritesBtn.addEventListener("click", () => {
-      showToast("Favorites coming soon");
-    });
-  }
-
   if (settingsBtn) {
     settingsBtn.addEventListener("click", () => {
       showToast("Settings coming soon");
@@ -355,23 +703,30 @@ function bindEvents() {
 }
 
 /**
- * Initialize popup data and UI.
+ * Initialize popup data, persisted Favorites/Recent state, and UI.
  */
 async function initPopup() {
   bindEvents();
 
   try {
-    const [categories, combinations] = await Promise.all([
+    const [categories, combinations, stored] = await Promise.all([
       loadJson("data/categories.json"),
-      loadJson("data/combinations.json")
+      loadJson("data/combinations.json"),
+      readStorage(["favorites", "recent"])
     ]);
 
     state.categories = categories;
     state.combinations = combinations;
+    state.combinationById = new Map(combinations.map((item) => [item.id, item]));
+
+    state.favorites = normalizeFavorites(stored.favorites);
+    state.favoriteSet = new Set(state.favorites);
+    state.recent = normalizeRecent(stored.recent);
 
     renderCategories(state.categories, state.activeCategory);
+    syncNavigationUI();
     updateCombinationView();
-  } catch (error) {
+  } catch (_error) {
     const countEl = document.getElementById("results-count");
     if (countEl) {
       countEl.textContent = "Unable to load expressions";

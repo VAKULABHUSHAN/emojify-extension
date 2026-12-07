@@ -28,8 +28,8 @@
           type="button"
           class="icon-btn"
           id="favorites-shortcut"
-          aria-label="Favorites (coming soon)"
-          title="Favorites (coming soon)"
+          aria-label="Favorites"
+          title="View Favorites"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
@@ -52,6 +52,18 @@
     </header>
 
     <div class="controls-bar">
+      <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Collection view">
+        <button type="button" class="view-tab is-active" data-view="all" role="tab" aria-selected="true">
+          All
+        </button>
+        <button type="button" class="view-tab" data-view="favorites" role="tab" aria-selected="false">
+          Favorites <span class="tab-badge" id="favorites-count" hidden>0</span>
+        </button>
+        <button type="button" class="view-tab" data-view="recent" role="tab" aria-selected="false">
+          Recent <span class="tab-badge" id="recent-count" hidden>0</span>
+        </button>
+      </div>
+
       <div class="search-wrapper">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8" />
@@ -89,13 +101,23 @@
     <main class="combinations-section" id="combinations-section">
       <div class="section-meta">
         <span class="results-count" id="results-count">Loading...</span>
+        <div class="clear-recent-controls" id="clear-recent-controls" hidden>
+          <button type="button" class="text-action-btn" id="clear-recent-btn">
+            Clear Recent
+          </button>
+          <div class="confirm-inline" id="clear-recent-confirm" hidden>
+            <span class="confirm-label">Clear history?</span>
+            <button type="button" class="confirm-btn is-danger" id="confirm-clear-recent">Clear</button>
+            <button type="button" class="confirm-btn" id="cancel-clear-recent">Cancel</button>
+          </div>
+        </div>
       </div>
 
       <div class="combination-grid" id="combination-grid" role="list"></div>
 
       <div class="empty-state" id="empty-state" hidden>
-        <p class="empty-title">No matching expressions</p>
-        <p class="empty-copy">Try another keyword or switch to a different category.</p>
+        <p class="empty-title" id="empty-title">No matching expressions</p>
+        <p class="empty-copy" id="empty-copy">Try another keyword or switch to a different category.</p>
         <button type="button" class="empty-reset-btn" id="empty-reset-btn" hidden>
           Search in All categories
         </button>
