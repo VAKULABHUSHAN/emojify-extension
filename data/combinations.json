@@ -62,7 +62,7 @@
     "id": "combo-05",
     "emojis": "🧠💡⚡",
     "meaning": "Sudden genius idea at 2 AM",
-    "category": "Developer Life",
+    "category": "Reactions",
     "trending": true,
     "keywords": [
       "idea",
@@ -93,7 +93,7 @@
     "id": "combo-07",
     "emojis": "📚😎➡️📖😵➡️😭",
     "meaning": "Confidence before opening the textbook vs. reality",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "study",
@@ -381,7 +381,7 @@
     "id": "combo-027",
     "emojis": "🛒👀➡️💳😭",
     "meaning": "Window shopping turned into an accidental haul",
-    "category": "Funny",
+    "category": "Mini Stories",
     "trending": false,
     "keywords": [
       "shopping",
@@ -395,7 +395,7 @@
     "id": "combo-028",
     "emojis": "⏰😴🔁😵",
     "meaning": "Snoozed the alarm six times and woke up in panic",
-    "category": "Funny",
+    "category": "Mini Stories",
     "trending": false,
     "keywords": [
       "alarm",
@@ -409,7 +409,7 @@
     "id": "combo-029",
     "emojis": "🍕🥗❌🍕",
     "meaning": "Started a diet and ordered pizza ten minutes later",
-    "category": "Funny",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "diet",
@@ -423,8 +423,8 @@
     "id": "combo-030",
     "emojis": "🐸☕👀",
     "meaning": "Sipping tea while watching the mess unfold",
-    "category": "Funny",
-    "trending": false,
+    "category": "Trending",
+    "trending": true,
     "keywords": [
       "tea",
       "kermit",
@@ -437,7 +437,7 @@
     "id": "combo-031",
     "emojis": "🧢🏭📈",
     "meaning": "Industrial-grade cap detected in that story",
-    "category": "Funny",
+    "category": "Savage",
     "trending": false,
     "keywords": [
       "cap",
@@ -451,7 +451,7 @@
     "id": "combo-032",
     "emojis": "🦥💼☕",
     "meaning": "Working at sloth speed until caffeine arrives",
-    "category": "Funny",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "lazy",
@@ -479,7 +479,7 @@
     "id": "combo-034",
     "emojis": "🚿🎤🌟",
     "meaning": "Giving a Grammy-winning concert in the shower",
-    "category": "Funny",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "singing",
@@ -493,7 +493,7 @@
     "id": "combo-035",
     "emojis": "🚗💨❓🗺️",
     "meaning": "Missed the exit and now we're in another state",
-    "category": "Funny",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "driving",
@@ -549,7 +549,7 @@
     "id": "combo-039",
     "emojis": "📸😬➡️🗑️",
     "meaning": "Taking 47 selfies and deleting all 47",
-    "category": "Funny",
+    "category": "Mini Stories",
     "trending": false,
     "keywords": [
       "selfie",
@@ -591,7 +591,7 @@
     "id": "combo-042",
     "emojis": "🍽️🤤➡️🫃💀",
     "meaning": "Ate like I had a spare stomach",
-    "category": "Funny",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "full",
@@ -661,7 +661,7 @@
     "id": "combo-047",
     "emojis": "🕺🏻😬🎶",
     "meaning": "Dancing awkwardly because I don't know the lyrics",
-    "category": "Funny",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "dance",
@@ -717,7 +717,7 @@
     "id": "combo-051",
     "emojis": "🤫🍕🌙",
     "meaning": "2 AM shredded cheese raid in the dark",
-    "category": "Funny",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "midnight",
@@ -787,7 +787,7 @@
     "id": "combo-056",
     "emojis": "🏋🏻‍♂️💪➡️🦴😭",
     "meaning": "Day one at the gym vs. waking up the next morning",
-    "category": "Funny",
+    "category": "Mini Stories",
     "trending": false,
     "keywords": [
       "gym",
@@ -829,7 +829,7 @@
     "id": "combo-059",
     "emojis": "🎓💼❓",
     "meaning": "Graduated and still have no idea what's happening",
-    "category": "Funny",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "graduation",
@@ -871,7 +871,7 @@
     "id": "combo-062",
     "emojis": "🧁👀⚖️",
     "meaning": "Staring at the dessert tray pretending I have willpower",
-    "category": "Funny",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "cake",
@@ -885,7 +885,7 @@
     "id": "combo-063",
     "emojis": "💼😵➡️🏖️🥳",
     "meaning": "Out of office reply activated, brain disconnected",
-    "category": "Funny",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "vacation",
@@ -983,7 +983,7 @@
     "id": "combo-070",
     "emojis": "🗣️📝❌🧠",
     "meaning": "Wrote a to-do list and immediately took a nap",
-    "category": "Funny",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "lazy",
@@ -1025,7 +1025,7 @@
     "id": "combo-073",
     "emojis": "🕶️😎➡️💥🚪",
     "meaning": "Trying to look cool and walking into a glass door",
-    "category": "Funny",
+    "category": "Mini Stories",
     "trending": false,
     "keywords": [
       "embarrassing",
@@ -1067,7 +1067,7 @@
     "id": "combo-076",
     "emojis": "🌶️🥵🥛🚒",
     "meaning": "Said 'I can handle spicy' and now I need a fire truck",
-    "category": "Funny",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "spicy",
@@ -1095,7 +1095,7 @@
     "id": "combo-078",
     "emojis": "🪑🔄😵‍💫",
     "meaning": "Spinning in the office chair instead of working",
-    "category": "Funny",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "office",
@@ -1123,7 +1123,7 @@
     "id": "combo-080",
     "emojis": "🗓️😵‍💫➡️🎉",
     "meaning": "Thought it was Tuesday, turns out it's Friday",
-    "category": "Funny",
+    "category": "Mini Stories",
     "trending": false,
     "keywords": [
       "friday",
@@ -1137,7 +1137,7 @@
     "id": "combo-081",
     "emojis": "🧃😎💼",
     "meaning": "Bringing a juice box to a serious adult meeting",
-    "category": "Funny",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "adulting",
@@ -1319,7 +1319,7 @@
     "id": "combo-094",
     "emojis": "🥣🥛➡️🥣",
     "meaning": "Poured cereal, realized there's no milk, cried dry tears",
-    "category": "Funny",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "breakfast",
@@ -1347,7 +1347,7 @@
     "id": "combo-096",
     "emojis": "🚗🎶🎤",
     "meaning": "Concert acoustics hit different in traffic",
-    "category": "Funny",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "car",
@@ -1669,7 +1669,7 @@
     "id": "combo-119",
     "emojis": "🫶🏻✨",
     "meaning": "Pure appreciation for you",
-    "category": "Reactions",
+    "category": "Emotional",
     "trending": false,
     "keywords": [
       "heart",
@@ -1711,7 +1711,7 @@
     "id": "combo-122",
     "emojis": "🎉🥳🍾",
     "meaning": "Pop the confetti, we celebrate tonight",
-    "category": "Reactions",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "party",
@@ -1823,7 +1823,7 @@
     "id": "combo-130",
     "emojis": "🥹🌟",
     "meaning": "So proud I could cry",
-    "category": "Reactions",
+    "category": "Emotional",
     "trending": false,
     "keywords": [
       "proud",
@@ -1921,7 +1921,7 @@
     "id": "combo-137",
     "emojis": "🫶🏻😭",
     "meaning": "Soft and overwhelmed in the best way",
-    "category": "Reactions",
+    "category": "Emotional",
     "trending": false,
     "keywords": [
       "love",
@@ -2075,7 +2075,7 @@
     "id": "combo-148",
     "emojis": "🥹💐",
     "meaning": "You deserve all the flowers today",
-    "category": "Reactions",
+    "category": "Emotional",
     "trending": false,
     "keywords": [
       "congrats",
@@ -2117,7 +2117,7 @@
     "id": "combo-151",
     "emojis": "🤝🏻💼",
     "meaning": "Pleasure doing business with you",
-    "category": "Reactions",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "deal",
@@ -2215,7 +2215,7 @@
     "id": "combo-158",
     "emojis": "😎✌🏻",
     "meaning": "Catch you later, staying cool",
-    "category": "Reactions",
+    "category": "Random & Misc",
     "trending": false,
     "keywords": [
       "bye",
@@ -2243,7 +2243,7 @@
     "id": "combo-160",
     "emojis": "🙏🏻🍀",
     "meaning": "Sending maximum good luck your way",
-    "category": "Reactions",
+    "category": "Emotional",
     "trending": false,
     "keywords": [
       "luck",
@@ -3923,7 +3923,7 @@
     "id": "combo-280",
     "emojis": "🔓🕊️✨",
     "meaning": "Peace of mind is priceless",
-    "category": "Savage",
+    "category": "Emotional",
     "trending": false,
     "keywords": [
       "peace",
@@ -3937,7 +3937,7 @@
     "id": "combo-281",
     "emojis": "☕😎➡️💼😵➡️🛌💀",
     "meaning": "Monday morning motivation vs. 5 PM reality",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "monday",
@@ -3951,7 +3951,7 @@
     "id": "combo-282",
     "emojis": "🛒🍎🥬➡️🍪🍫🍕",
     "meaning": "Went grocery shopping hungry and forgot all vegetables",
-    "category": "Mini Stories",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "grocery",
@@ -3965,7 +3965,7 @@
     "id": "combo-283",
     "emojis": "☀️🏖️😎➡️🦀🔥😭",
     "meaning": "Skipped sunscreen for 'just twenty minutes'",
-    "category": "Mini Stories",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "sunburn",
@@ -4007,7 +4007,7 @@
     "id": "combo-286",
     "emojis": "🍳👨🏻‍🍳🔥➡️🚒🍕",
     "meaning": "Tried a new recipe, ended up ordering pizza",
-    "category": "Mini Stories",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "cooking",
@@ -4133,7 +4133,7 @@
     "id": "combo-295",
     "emojis": "🌧️🏠☕➡️☀️🌈🚶🏻‍♂️",
     "meaning": "Cozy rainy morning clearing into a bright walk",
-    "category": "Mini Stories",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "rain",
@@ -4147,7 +4147,7 @@
     "id": "combo-296",
     "emojis": "🎤😳➡️🎶👏🏻🥳",
     "meaning": "Nervous before karaoke, ended up owning the stage",
-    "category": "Mini Stories",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "karaoke",
@@ -4189,7 +4189,7 @@
     "id": "combo-299",
     "emojis": "✈️🧳😍➡️🛂⏳😵➡️🏖️🥳",
     "meaning": "Airport stress instantly cured by ocean breeze",
-    "category": "Mini Stories",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "travel",
@@ -4203,7 +4203,7 @@
     "id": "combo-300",
     "emojis": "📝🤓➡️📚😵➡️🎓🥳",
     "meaning": "Survived every late-night study session and graduated",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "exam",
@@ -4231,7 +4231,7 @@
     "id": "combo-302",
     "emojis": "🤝🏻💼😬➡️🗣️✨➡️🎉🥂",
     "meaning": "Nervous job interview turned into an offer",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "interview",
@@ -4273,7 +4273,7 @@
     "id": "combo-305",
     "emojis": "🎂🤫🎈➡️🚪🚶🏻‍♂️➡️🎉🥳",
     "meaning": "Pulling off the ultimate surprise birthday party",
-    "category": "Mini Stories",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "birthday",
@@ -4315,7 +4315,7 @@
     "id": "combo-308",
     "emojis": "🧑‍🍳🍰😍➡️🍰💥🫠",
     "meaning": "Decorated a cake beautifully and dropped it on the counter",
-    "category": "Mini Stories",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "baking",
@@ -4329,7 +4329,7 @@
     "id": "combo-309",
     "emojis": "🔌💻⚠️➡️💾❌➡️😭💀",
     "meaning": "Power went out right before hitting save",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "work",
@@ -4511,7 +4511,7 @@
     "id": "combo-322",
     "emojis": "🌮🌮🌮🤤➡️🌶️🔥😭",
     "meaning": "Added extra hot sauce to all three tacos",
-    "category": "Mini Stories",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "tacos",
@@ -4525,7 +4525,7 @@
     "id": "combo-323",
     "emojis": "📚🗓️😱➡️☕⚡💻➡️✅😌",
     "meaning": "Pulled an all-nighter and submitted at 11:59 PM",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "exam",
@@ -4609,7 +4609,7 @@
     "id": "combo-329",
     "emojis": "🍞🔥🚨➡️🪟💨🥣",
     "meaning": "Burnt toast set off the smoke alarm, eating cereal now",
-    "category": "Mini Stories",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "breakfast",
@@ -4623,7 +4623,7 @@
     "id": "combo-330",
     "emojis": "🌙🚗💨➡️🌟🏕️🔥",
     "meaning": "Spontaneous midnight drive to watch the stars",
-    "category": "Mini Stories",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "roadtrip",
@@ -4651,7 +4651,7 @@
     "id": "combo-332",
     "emojis": "📉💼😰➡️💡📝➡️📈🥂",
     "meaning": "Tough quarter turned around by one bold pitch",
-    "category": "Mini Stories",
+    "category": "Work & Study",
     "trending": false,
     "keywords": [
       "work",
@@ -4679,7 +4679,7 @@
     "id": "combo-334",
     "emojis": "🧳✈️❌➡️🛋️🍿😎",
     "meaning": "Flight cancelled, turned the living room into a resort",
-    "category": "Mini Stories",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "travel",
@@ -4721,7 +4721,7 @@
     "id": "combo-337",
     "emojis": "📅🗓️🥳➡️✈️🏝️🥥",
     "meaning": "Counted down 100 days and finally landed in paradise",
-    "category": "Mini Stories",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "vacation",
@@ -6667,7 +6667,7 @@
     "id": "combo-476",
     "emojis": "🪩🕺🏻✨",
     "meaning": "Romanticizing my Tuesday night errands",
-    "category": "Trending",
+    "category": "Party & Vibes",
     "trending": true,
     "keywords": [
       "trending",
@@ -6723,8 +6723,8 @@
     "id": "combo-480",
     "emojis": "🚗💨🎶🌙",
     "meaning": "Midnight therapy session with the volume maxed",
-    "category": "Trending",
-    "trending": true,
+    "category": "Emotional",
+    "trending": false,
     "keywords": [
       "trending",
       "drive",
@@ -6905,8 +6905,8 @@
     "id": "combo-493",
     "emojis": "🫣💬💓",
     "meaning": "Sent a risky text and threw my phone across the room",
-    "category": "Trending",
-    "trending": true,
+    "category": "Love",
+    "trending": false,
     "keywords": [
       "trending",
       "risky text",
@@ -6947,8 +6947,8 @@
     "id": "combo-496",
     "emojis": "🍋💦✨",
     "meaning": "When life gives you lemons, make aesthetic lemonade",
-    "category": "Trending",
-    "trending": true,
+    "category": "Emotional",
+    "trending": false,
     "keywords": [
       "trending",
       "optimism",
@@ -6989,8 +6989,8 @@
     "id": "combo-499",
     "emojis": "🫡💸🛒",
     "meaning": "My paycheck saluting me as it leaves immediately",
-    "category": "Trending",
-    "trending": true,
+    "category": "Funny",
+    "trending": false,
     "keywords": [
       "trending",
       "payday",
@@ -7003,8 +7003,8 @@
     "id": "combo-500",
     "emojis": "🥳🎉🥂",
     "meaning": "Here for a good time, zero regrets",
-    "category": "Trending",
-    "trending": true,
+    "category": "Party & Vibes",
+    "trending": false,
     "keywords": [
       "trending",
       "party",
@@ -7017,7 +7017,7 @@
     "id": "combo-501",
     "emojis": "☀️🌊🍉",
     "meaning": "Peak summer afternoon energy",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "summer",
@@ -7059,7 +7059,7 @@
     "id": "combo-504",
     "emojis": "🌸🐝🧺",
     "meaning": "Spring picnic in the park",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "spring",
@@ -7073,7 +7073,7 @@
     "id": "combo-505",
     "emojis": "✈️🗺️📸",
     "meaning": "Passport ready, adventure awaits",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "travel",
@@ -7087,7 +7087,7 @@
     "id": "combo-506",
     "emojis": "🏕️🌲🔥",
     "meaning": "Campfire stories under the pines",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "camping",
@@ -7101,7 +7101,7 @@
     "id": "combo-507",
     "emojis": "🍣🥢🍵",
     "meaning": "Sushi night hits different",
-    "category": "Random & Misc",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "sushi",
@@ -7115,7 +7115,7 @@
     "id": "combo-508",
     "emojis": "🌮🥑🍋",
     "meaning": "Taco Tuesday is non-negotiable",
-    "category": "Random & Misc",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "tacos",
@@ -7129,7 +7129,7 @@
     "id": "combo-509",
     "emojis": "🥐🍓☕",
     "meaning": "Bakery run before the day begins",
-    "category": "Random & Misc",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "breakfast",
@@ -7199,7 +7199,7 @@
     "id": "combo-514",
     "emojis": "🎸🥁🎤",
     "meaning": "Live music hits straight in the chest",
-    "category": "Random & Misc",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "concert",
@@ -7213,7 +7213,7 @@
     "id": "combo-515",
     "emojis": "🎬🎟️🍿",
     "meaning": "Movie theater trip, phone on silent",
-    "category": "Random & Misc",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "cinema",
@@ -7283,7 +7283,7 @@
     "id": "combo-520",
     "emojis": "🚗🛣️🌅",
     "meaning": "Open highway and nowhere to be",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "roadtrip",
@@ -7325,7 +7325,7 @@
     "id": "combo-523",
     "emojis": "🚴🏻‍♂️⛰️💨",
     "meaning": "Climbing the trail for that summit view",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "cycling",
@@ -7353,7 +7353,7 @@
     "id": "combo-525",
     "emojis": "🎂🎈🎁",
     "meaning": "Happy birthday—wishing you the best year ahead",
-    "category": "Random & Misc",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "birthday",
@@ -7367,7 +7367,7 @@
     "id": "combo-526",
     "emojis": "🎆🥂🕛",
     "meaning": "Midnight countdown to a brand new year",
-    "category": "Random & Misc",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "new year",
@@ -7381,7 +7381,7 @@
     "id": "combo-527",
     "emojis": "🛍️🎁🎄",
     "meaning": "Holiday gift wrapping marathon",
-    "category": "Random & Misc",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "christmas",
@@ -7395,7 +7395,7 @@
     "id": "combo-528",
     "emojis": "👻🍬🎃",
     "meaning": "Spooky season candy haul",
-    "category": "Random & Misc",
+    "category": "Party & Vibes",
     "trending": false,
     "keywords": [
       "halloween",
@@ -7493,7 +7493,7 @@
     "id": "combo-535",
     "emojis": "🍜🥢🔥",
     "meaning": "Steaming ramen bowl on a chilly night",
-    "category": "Random & Misc",
+    "category": "Food & Cravings",
     "trending": false,
     "keywords": [
       "ramen",
@@ -7535,7 +7535,7 @@
     "id": "combo-538",
     "emojis": "🚂🏔️📷",
     "meaning": "Scenic train ride through the mountains",
-    "category": "Random & Misc",
+    "category": "Travel & Outdoors",
     "trending": false,
     "keywords": [
       "train",

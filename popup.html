@@ -66,6 +66,7 @@
           spellcheck="false"
           aria-label="Search expressions"
         />
+        <kbd class="search-shortcut" id="search-shortcut" aria-hidden="true">/</kbd>
         <button
           type="button"
           id="search-clear"
@@ -95,6 +96,9 @@
       <div class="empty-state" id="empty-state" hidden>
         <p class="empty-title">No matching expressions</p>
         <p class="empty-copy">Try another keyword or switch to a different category.</p>
+        <button type="button" class="empty-reset-btn" id="empty-reset-btn" hidden>
+          Search in All categories
+        </button>
       </div>
     </main>
 

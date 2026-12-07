@@ -252,6 +252,10 @@ function renderCombinations(items) {
 
   if (items.length === 0) {
     emptyEl.hidden = false;
+    const resetBtn = document.getElementById("empty-reset-btn");
+    if (resetBtn) {
+      resetBtn.hidden = state.activeCategory === "All";
+    }
     return;
   }
 
@@ -281,22 +285,59 @@ function updateCombinationView() {
 function bindEvents() {
   const searchInput = document.getElementById("search-input");
   const searchClear = document.getElementById("search-clear");
+  const searchShortcut = document.getElementById("search-shortcut");
+  const emptyResetBtn = document.getElementById("empty-reset-btn");
   const favoritesBtn = document.getElementById("favorites-shortcut");
   const settingsBtn = document.getElementById("settings-btn");
+
+  const syncSearchControls = () => {
+    if (!searchInput || !searchClear) {
+      return;
+    }
+    const hasValue = searchInput.value.length > 0;
+    searchClear.hidden = !hasValue;
+    if (searchShortcut) {
+      searchShortcut.hidden = hasValue;
+    }
+  };
 
   if (searchInput && searchClear) {
     searchInput.addEventListener("input", () => {
       state.searchQuery = searchInput.value;
-      searchClear.hidden = searchInput.value.length === 0;
+      syncSearchControls();
       updateCombinationView();
     });
 
     searchClear.addEventListener("click", () => {
       searchInput.value = "";
       state.searchQuery = "";
-      searchClear.hidden = true;
+      syncSearchControls();
       updateCombinationView();
       searchInput.focus();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const isSlash = event.key === "/" && document.activeElement !== searchInput;
+      const isCmdK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+      if (isSlash || isCmdK) {
+        event.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      } else if (event.key === "Escape" && searchInput.value.length > 0) {
+        event.preventDefault();
+        searchInput.value = "";
+        state.searchQuery = "";
+        syncSearchControls();
+        updateCombinationView();
+      }
+    });
+  }
+
+  if (emptyResetBtn) {
+    emptyResetBtn.addEventListener("click", () => {
+      state.activeCategory = "All";
+      renderCategories(state.categories, state.activeCategory);
+      updateCombinationView();
     });
   }
 
