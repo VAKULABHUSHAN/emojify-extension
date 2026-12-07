@@ -578,7 +578,8 @@ body {
 }
 
 .fav-btn,
-.copy-btn {
+.copy-btn,
+.insert-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -598,7 +599,8 @@ body {
 }
 
 .fav-btn svg,
-.copy-btn svg {
+.copy-btn svg,
+.insert-btn svg {
   width: 14px;
   height: 14px;
 }
@@ -621,13 +623,37 @@ body {
   box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.16);
 }
 
-.combination-card:hover .copy-btn {
+.combination-card:hover .copy-btn,
+.combination-card:hover .insert-btn {
   border-color: var(--border-hover);
   color: var(--text-primary);
 }
 
 .copy-btn:hover {
   background-color: rgba(255, 255, 255, 0.08);
+}
+
+.insert-btn:hover {
+  background-color: var(--success-soft);
+  border-color: rgba(34, 197, 94, 0.42);
+  color: var(--success);
+}
+
+.insert-btn:focus-visible {
+  outline: none;
+  border-color: rgba(34, 197, 94, 0.5);
+  box-shadow: 0 0 0 2px var(--success-soft);
+}
+
+.combination-card.is-inserted {
+  border-color: rgba(34, 197, 94, 0.45);
+  background-color: rgba(34, 197, 94, 0.06);
+}
+
+.combination-card.is-inserted .insert-btn {
+  background-color: var(--success-soft);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: var(--success);
 }
 
 .combination-card.is-copied .copy-btn {

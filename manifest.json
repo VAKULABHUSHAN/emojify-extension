@@ -2,9 +2,12 @@
   "manifest_version": 3,
   "name": "Emojify",
   "description": "Express more with creative emoji combinations.",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "permissions": [
     "storage"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
   ],
   "action": {
     "default_popup": "popup.html",

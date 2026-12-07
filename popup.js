@@ -27,6 +27,14 @@ const HEART_FILLED_SVG = `
   </svg>
 `;
 
+const INSERT_ICON_SVG = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    <path d="M12 7v6" />
+    <path d="m9 10 3-3 3 3" />
+  </svg>
+`;
+
 const state = {
   categories: [],
   combinations: [],
@@ -432,6 +440,79 @@ function getFilteredCombinations(
 }
 
 /**
+ * Insert an emoji combination into the active WhatsApp Web chat composer.
+ */
+async function insertIntoWhatsApp(text) {
+  if (typeof chrome === "undefined" || !chrome.tabs || typeof chrome.tabs.query !== "function") {
+    return { ok: false, message: "WhatsApp insertion requires Chrome extension context" };
+  }
+
+  let targetTab = null;
+
+  try {
+    const activeTabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (
+      activeTabs.length > 0 &&
+      typeof activeTabs[0].url === "string" &&
+      activeTabs[0].url.startsWith("https://web.whatsapp.com/")
+    ) {
+      targetTab = activeTabs[0];
+    }
+
+    if (!targetTab) {
+      const whatsappTabs = await chrome.tabs.query({ url: "https://web.whatsapp.com/*" });
+      if (whatsappTabs.length > 0) {
+        targetTab = whatsappTabs.find((tab) => tab.active) || whatsappTabs[0];
+      }
+    }
+  } catch (_err) {
+    return { ok: false, message: "Could not access WhatsApp Web tab" };
+  }
+
+  if (!targetTab || typeof targetTab.id !== "number") {
+    return { ok: false, message: "Open WhatsApp Web first" };
+  }
+
+  try {
+    const response = await chrome.tabs.sendMessage(targetTab.id, {
+      type: "INSERT_EMOJI",
+      text
+    });
+
+    if (response && response.ok) {
+      return { ok: true };
+    }
+
+    if (response && response.reason === "NO_ACTIVE_CHAT") {
+      return { ok: false, message: "Select a chat in WhatsApp Web" };
+    }
+
+    return { ok: false, message: "Could not insert into WhatsApp Web" };
+  } catch (_err) {
+    return { ok: false, message: "Refresh WhatsApp Web tab and try again" };
+  }
+}
+
+/**
+ * Mark a card as inserted for visual confirmation.
+ */
+function indicateCardInserted(cardEl, insertBtnEl) {
+  cardEl.classList.add("is-inserted");
+  insertBtnEl.innerHTML = CHECK_ICON_SVG;
+  insertBtnEl.setAttribute("aria-label", "Inserted");
+
+  if (cardEl._insertTimer) {
+    clearTimeout(cardEl._insertTimer);
+  }
+
+  cardEl._insertTimer = setTimeout(() => {
+    cardEl.classList.remove("is-inserted");
+    insertBtnEl.innerHTML = INSERT_ICON_SVG;
+    insertBtnEl.setAttribute("aria-label", "Insert into WhatsApp Web");
+  }, 1500);
+}
+
+/**
  * Mark a card as copied for visual confirmation.
  */
 function indicateCardCopied(cardEl, copyBtnEl) {
@@ -514,8 +595,28 @@ function createCombinationCard(item) {
   copyBtn.addEventListener("click", handleCopy);
   card.addEventListener("click", handleCopy);
 
+  const insertBtn = document.createElement("button");
+  insertBtn.type = "button";
+  insertBtn.className = "insert-btn";
+  insertBtn.setAttribute("aria-label", `Insert ${item.meaning} into WhatsApp Web`);
+  insertBtn.title = "Insert into WhatsApp Web";
+  insertBtn.innerHTML = INSERT_ICON_SVG;
+
+  insertBtn.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    const result = await insertIntoWhatsApp(item.emojis);
+    if (result.ok) {
+      indicateCardInserted(card, insertBtn);
+      showToast("Inserted into WhatsApp");
+      await recordRecentUsage(item.id);
+    } else {
+      showToast(result.message);
+    }
+  });
+
   actions.appendChild(favBtn);
   actions.appendChild(copyBtn);
+  actions.appendChild(insertBtn);
 
   card.appendChild(content);
   card.appendChild(actions);
