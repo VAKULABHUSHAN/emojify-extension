@@ -302,13 +302,19 @@ async function copyText(text) {
 /**
  * Display a brief status toast at the bottom of the popup.
  */
-function showToast(message) {
+function showToast(message, variant = "default") {
   const toastEl = document.getElementById("toast");
   if (!toastEl) {
     return;
   }
 
   toastEl.textContent = message;
+  toastEl.classList.remove("is-success", "is-error");
+  if (variant === "success") {
+    toastEl.classList.add("is-success");
+  } else if (variant === "error") {
+    toastEl.classList.add("is-error");
+  }
   toastEl.hidden = false;
 
   if (toastTimer) {
@@ -316,7 +322,7 @@ function showToast(message) {
   }
   toastTimer = setTimeout(() => {
     toastEl.hidden = true;
-  }, 1600);
+  }, 1700);
 }
 
 /**
@@ -412,7 +418,12 @@ async function toggleFavorite(id, favBtnEl) {
   }
 
   syncNavigationUI();
-  await writeStorage({ favorites: state.favorites });
+  const saved = await writeStorage({ favorites: state.favorites });
+  if (saved) {
+    showToast(isAlreadyFav ? "Removed from favorites" : "Added to favorites");
+  } else {
+    showToast("Could not update favorites", "error");
+  }
 
   if (state.activeView === "favorites") {
     updateCombinationView();
@@ -950,6 +961,8 @@ function createCombinationCard(item, highlightTerms = []) {
   const card = document.createElement("article");
   card.className = "combination-card";
   card.setAttribute("role", "listitem");
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("aria-label", `${item.title || item.meaning}: ${item.emojis}`);
 
   const content = document.createElement("div");
   content.className = "card-content";
@@ -1039,15 +1052,21 @@ function createCombinationCard(item, highlightTerms = []) {
     const ok = await copyText(item.emojis);
     if (ok) {
       indicateCardCopied(card, copyBtn);
-      showToast("Copied to clipboard");
+      showToast("Copied to clipboard", "success");
       await recordRecentUsage(item.id);
     } else {
-      showToast("Could not copy");
+      showToast("Could not copy", "error");
     }
   };
 
   copyBtn.addEventListener("click", handleCopy);
   card.addEventListener("click", handleCopy);
+  card.addEventListener("keydown", (event) => {
+    if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      handleCopy(event);
+    }
+  });
 
   const insertBtn = document.createElement("button");
   insertBtn.type = "button";
@@ -1061,10 +1080,10 @@ function createCombinationCard(item, highlightTerms = []) {
     const result = await insertIntoWhatsApp(item.emojis);
     if (result.ok) {
       indicateCardInserted(card, insertBtn);
-      showToast("Inserted into WhatsApp");
+      showToast("Inserted into WhatsApp", "success");
       await recordRecentUsage(item.id);
     } else {
-      showToast(result.message);
+      showToast(result.message, "error");
     }
   });
 
@@ -1152,6 +1171,7 @@ function renderEmptySuggestions(container) {
 function renderCombinations(results) {
   const gridEl = document.getElementById("combination-grid");
   const emptyEl = document.getElementById("empty-state");
+  const emptyIconEl = document.getElementById("empty-icon");
   const emptyTitleEl = document.getElementById("empty-title");
   const emptyCopyEl = document.getElementById("empty-copy");
   const resetBtn = document.getElementById("empty-reset-btn");
@@ -1171,24 +1191,28 @@ function renderCombinations(results) {
     emptyEl.hidden = false;
 
     if (state.activeView === "favorites" && state.favorites.length === 0) {
+      if (emptyIconEl) emptyIconEl.textContent = "♡";
       if (emptyTitleEl) emptyTitleEl.textContent = "No favorites yet";
       if (emptyCopyEl) emptyCopyEl.textContent = "Tap the heart on any expression to save it here.";
       if (resetBtn) resetBtn.hidden = true;
       if (suggestionsEl) suggestionsEl.hidden = true;
       if (emptyCreateBtn) emptyCreateBtn.hidden = true;
     } else if (state.activeView === "recent" && state.recent.length === 0) {
+      if (emptyIconEl) emptyIconEl.textContent = "🕒";
       if (emptyTitleEl) emptyTitleEl.textContent = "No recently used combinations yet";
       if (emptyCopyEl) emptyCopyEl.textContent = "Copy or insert any expression and your latest 50 will appear here.";
       if (resetBtn) resetBtn.hidden = true;
       if (suggestionsEl) suggestionsEl.hidden = true;
       if (emptyCreateBtn) emptyCreateBtn.hidden = true;
     } else if (state.activeView === "custom" && state.customCombos.length === 0) {
+      if (emptyIconEl) emptyIconEl.textContent = "✨";
       if (emptyTitleEl) emptyTitleEl.textContent = "No custom combos yet";
       if (emptyCopyEl) emptyCopyEl.textContent = "Build your own emoji combinations with the emoji picker.";
       if (resetBtn) resetBtn.hidden = true;
       if (suggestionsEl) suggestionsEl.hidden = true;
       if (emptyCreateBtn) emptyCreateBtn.hidden = false;
     } else {
+      if (emptyIconEl) emptyIconEl.textContent = "🔍";
       if (emptyTitleEl) emptyTitleEl.textContent = "No matching expressions";
       if (emptyCopyEl) emptyCopyEl.textContent = "Try another keyword, switch category, or pick a suggestion:";
       if (resetBtn) resetBtn.hidden = state.activeCategory === "All";
@@ -1309,6 +1333,21 @@ function bindEvents() {
     });
 
     document.addEventListener("keydown", (event) => {
+      const modal = document.getElementById("combo-modal");
+      const modalOpen = modal && !modal.hidden;
+
+      if (event.key === "Escape" && modalOpen) {
+        event.preventDefault();
+        closeComboModal();
+        const createBtnEl = document.getElementById("create-combo-btn");
+        if (createBtnEl) createBtnEl.focus();
+        return;
+      }
+
+      if (modalOpen) {
+        return;
+      }
+
       const isSlash = event.key === "/" && document.activeElement !== searchInput;
       const isCmdK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
       if (isSlash || isCmdK) {
@@ -1719,7 +1758,7 @@ async function saveComboFromModal() {
         ? { ...item, emojis, title, meaning, keywords, updatedAt: now }
         : item
     );
-    showToast("Combo updated");
+    showToast("Combo updated", "success");
   } else {
     const newId = `custom-${now}-${Math.random().toString(36).slice(2, 6)}`;
     const newCombo = {
@@ -1734,7 +1773,7 @@ async function saveComboFromModal() {
       updatedAt: now
     };
     state.customCombos = [newCombo, ...state.customCombos];
-    showToast("Custom combo saved");
+    showToast("Custom combo saved", "success");
   }
 
   rebuildCombinedLookup();
@@ -1755,7 +1794,7 @@ async function deleteCustomCombo(id) {
   await writeStorage({ customCombos: state.customCombos });
   syncNavigationUI();
   updateCombinationView();
-  showToast("Combo deleted");
+  showToast("Combo deleted", "success");
 }
 
 /**
