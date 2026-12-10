@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emojify</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="app-header">
+      <div class="brand">
+        <img
+          src="assets/icons/icon48.png"
+          alt="Emojify logo"
+          class="brand-logo"
+          width="28"
+          height="28"
+        />
+        <div class="brand-text">
+          <h1 class="brand-name">Emojify</h1>
+          <p class="brand-tagline">Express beyond words.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="new-combo-btn"
+          id="create-combo-btn"
+          aria-label="Create custom combo"
+          title="Create custom combo"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span>New</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="favorites-shortcut"
+          aria-label="Favorites"
+          title="View Favorites"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="settings-btn"
+          aria-label="Settings (coming soon)"
+          title="Settings (coming soon)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div class="view-tabs" id="view-tabs" role="tablist" aria-label="Collection view">
+        <button type="button" class="view-tab is-active" data-view="all" role="tab" aria-selected="true">
+          All
+        </button>
+        <button type="button" class="view-tab" data-view="favorites" role="tab" aria-selected="false">
+          Favorites <span class="tab-badge" id="favorites-count" hidden>0</span>
+        </button>
+        <button type="button" class="view-tab" data-view="recent" role="tab" aria-selected="false">
+          Recent <span class="tab-badge" id="recent-count" hidden>0</span>
+        </button>
+        <button type="button" class="view-tab" data-view="custom" role="tab" aria-selected="false">
+          My Combos <span class="tab-badge" id="custom-count" hidden>0</span>
+        </button>
+      </div>
+
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search expressions..."
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search expressions"
+        />
+        <kbd class="search-shortcut" id="search-shortcut" aria-hidden="true">/</kbd>
+        <button
+          type="button"
+          id="search-clear"
+          class="search-clear"
+          aria-label="Clear search"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="category-nav" aria-label="Categories">
+        <div class="category-list" id="category-list" role="tablist"></div>
+      </nav>
+    </div>
+
+    <main class="combinations-section" id="combinations-section">
+      <div class="section-meta">
+        <span class="results-count" id="results-count">Loading...</span>
+        <div class="clear-recent-controls" id="clear-recent-controls" hidden>
+          <button type="button" class="text-action-btn" id="clear-recent-btn">
+            Clear Recent
+          </button>
+          <div class="confirm-inline" id="clear-recent-confirm" hidden>
+            <span class="confirm-label">Clear history?</span>
+            <button type="button" class="confirm-btn is-danger" id="confirm-clear-recent">Clear</button>
+            <button type="button" class="confirm-btn" id="cancel-clear-recent">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="combination-grid" id="combination-grid" role="list"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-icon" id="empty-icon" aria-hidden="true">🔍</div>
+        <p class="empty-title" id="empty-title">No matching expressions</p>
+        <p class="empty-copy" id="empty-copy">Try another keyword or switch to a different category.</p>
+        <button type="button" class="empty-reset-btn" id="empty-reset-btn" hidden>
+          Search in All categories
+        </button>
+        <div class="empty-suggestions" id="empty-suggestions" hidden></div>
+        <button type="button" class="empty-create-btn" id="empty-create-btn" hidden>
+          + Create Custom Combo
+        </button>
+      </div>
+    </main>
+
+    <section class="combo-modal" id="combo-modal" role="dialog" aria-modal="true" aria-labelledby="combo-modal-title" hidden>
+      <header class="modal-header">
+        <h2 class="modal-title" id="combo-modal-title">Create Combo</h2>
+        <button type="button" class="icon-btn" id="combo-modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="builder-box">
+          <div class="builder-header">
+            <span class="builder-label">Sequence</span>
+            <div class="builder-tools">
+              <button type="button" class="mini-tool-btn" id="builder-move-left" title="Move selected emoji left" disabled>←</button>
+              <button type="button" class="mini-tool-btn" id="builder-move-right" title="Move selected emoji right" disabled>→</button>
+              <button type="button" class="mini-tool-btn" id="builder-clear-seq" title="Clear sequence" disabled>Clear</button>
+            </div>
+          </div>
+          <div class="builder-preview" id="builder-preview">Pick emojis below...</div>
+          <div class="builder-tokens" id="builder-tokens"></div>
+        </div>
+
+        <div class="form-fields">
+          <input
+            type="text"
+            id="combo-title-input"
+            class="modal-input"
+            placeholder="Title (e.g. Late night coding)"
+            maxlength="48"
+            autocomplete="off"
+          />
+          <input
+            type="text"
+            id="combo-desc-input"
+            class="modal-input"
+            placeholder="Description / meaning..."
+            maxlength="120"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="picker-box">
+          <div class="picker-top-row">
+            <input
+              type="text"
+              id="emoji-search-input"
+              class="picker-search"
+              placeholder="Search emojis..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div class="skin-tone-bar" id="skin-tone-bar" role="group" aria-label="Skin tone">
+              <button type="button" class="tone-dot is-active" data-tone="" title="Default tone">🟡</button>
+              <button type="button" class="tone-dot" data-tone="🏻" title="Light skin tone">🏻 </button>
+              <button type="button" class="tone-dot" data-tone="🏼" title="Medium-light skin tone">🏼</button>
+              <button type="button" class="tone-dot" data-tone="🏽" title="Medium skin tone">🏽</button>
+              <button type="button" class="tone-dot" data-tone="🏾" title="Medium-dark skin tone">🏾</button>
+              <button type="button" class="tone-dot" data-tone="🏿" title="Dark skin tone">🏿</button>
+            </div>
+          </div>
+
+          <div class="picker-cats" id="picker-cats" role="tablist"></div>
+          <div class="picker-grid" id="picker-grid"></div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <span class="modal-error" id="combo-modal-error" hidden></span>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-secondary" id="combo-modal-cancel">Cancel</button>
+          <button type="button" class="btn-primary" id="combo-modal-save">Save Combo</button>
+        </div>
+      </footer>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

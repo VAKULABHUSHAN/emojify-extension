@@ -786,7 +786,7 @@ function getFilteredCombinations(
   combinationById,
   searchIndex
 ) {
-  let sourceList = [...state.combinations, ...state.customCombos];
+  let sourceList = [...(Array.isArray(combinations) ? combinations : state.combinations), ...state.customCombos];
 
   if (activeView === "favorites") {
     sourceList = sourceList.filter((item) => favoriteSet.has(item.id));
